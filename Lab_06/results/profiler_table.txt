@@ -1,0 +1,25 @@
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                          ProfilerStep*         0.17%       5.779ms       100.00%        3.460s      86.508ms            40  
+                                           data_loading         0.05%       1.705ms        64.89%        2.245s      56.137ms            40  
+enumerate(DataLoader)#_SingleProcessDataLoaderIter._...        37.01%        1.281s        64.84%        2.244s      56.094ms            40  
+                                          backward_pass         0.64%      22.108ms        18.06%     625.098ms      15.627ms            40  
+                                           forward_pass         0.67%      23.173ms        14.84%     513.546ms      12.839ms            40  
+autograd::engine::evaluate_function: ConvolutionBack...         0.22%       7.462ms        12.79%     442.427ms       5.530ms            80  
+                                   ConvolutionBackward0         0.05%       1.767ms        12.57%     434.965ms       5.437ms            80  
+                             aten::convolution_backward        12.45%     430.736ms        12.52%     433.198ms       5.415ms            80  
+                                               aten::to         1.80%      62.294ms         8.15%     282.027ms       7.647us         36880  
+                                       aten::max_pool2d         0.02%     814.600us         7.77%     268.977ms       3.362ms            80  
+                          aten::max_pool2d_with_indices         7.75%     268.163ms         7.75%     268.163ms       3.352ms            80  
+                                         aten::_to_copy         3.81%     131.943ms         6.35%     219.733ms      13.464us         16320  
+                                           aten::conv2d         0.03%       1.106ms         4.92%     170.174ms       2.127ms            80  
+                                      aten::convolution         0.06%       2.191ms         4.89%     169.067ms       2.113ms            80  
+                                     aten::_convolution         0.04%       1.419ms         4.82%     166.876ms       2.086ms            80  
+                               aten::mkldnn_convolution         4.73%     163.703ms         4.78%     165.457ms       2.068ms            80  
+                                              aten::div         1.81%      62.462ms         3.93%     136.124ms      25.396us          5360  
+                                               aten::eq         1.64%      56.827ms         3.71%     128.274ms      25.053us          5120  
+                                              aten::any         1.79%      61.822ms         3.09%     106.913ms      20.882us          5120  
+                                           aten::select         2.11%      73.104ms         2.55%      88.361ms       8.629us         10240  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 3.460s

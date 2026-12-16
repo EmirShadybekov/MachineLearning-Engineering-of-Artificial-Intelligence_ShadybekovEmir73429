@@ -1,0 +1,5 @@
+Stage,Profiler Window CPU Time (ms),Full Epoch Wall Time (ms),Share of Profiled CPU Time (%)
+Data Loading,2245.48,15173.77,65.0
+Forward Pass,513.55,5342.01,14.87
+Backward Pass,625.1,6276.96,18.1
+Optimizer Step,70.4,471.96,2.04

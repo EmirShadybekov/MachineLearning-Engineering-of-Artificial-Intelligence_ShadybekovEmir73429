@@ -1,0 +1,5 @@
+Run Name,Optimizer,Initial LR,Scheduler,Final Train Loss,Final Val Acc (%),Best Val Acc (%),Final Test Acc (%),Mean Epoch Time (s)
+Adam_StepLR,ADAM,0.001,steplr,0.2201,90.76,90.76,90.27,15.23
+Adam_CosineAnnealingLR,ADAM,0.001,cosine,0.214,90.62,90.64,90.32,14.14
+Adam_ReduceLROnPlateau,ADAM,0.001,plateau,0.2108,91.06,91.06,90.53,10.66
+SGD_Momentum_Cosine,SGD (m=0.9),0.02,cosine,0.1901,90.84,90.84,91.05,9.09

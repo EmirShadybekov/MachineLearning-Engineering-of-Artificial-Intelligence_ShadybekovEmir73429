@@ -21,3 +21,15 @@ Thumbs.db
 
 # Jupyter
 .ipynb_checkpoints/
+
+# Local experiment state and traffic
+Lab_06/results/mlartifacts/
+Lab_06/results/mlflow.db*
+Lab_06/results/checkpoints/*
+!Lab_06/results/checkpoints/interrupted_resumed_6ep_last.pt
+Lab_07/results/*_csr.npz
+Lab_09/results/codecarbon_logs/
+Lab_10/logs/
+Lab_10/results/*.jsonl
+.pytest_cache/
+mlruns/

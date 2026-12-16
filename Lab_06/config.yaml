@@ -1,0 +1,36 @@
+# Lab 6: Training Pipeline Configuration
+# Course: Machine Learning [CII5SE039CI], Group 03
+# Author: Emir Shadybekov (Album: 73429)
+
+experiment:
+  name: "Lab06_FashionCNN_Pipeline"
+  run_name: "baseline_yaml_run"
+  seed: 42
+  tracking_uri: "results/mlflow.db"
+
+data:
+  root_dir: "../data"
+  batch_size: 128
+  num_workers: 0
+  val_size: 5000
+
+model:
+  name: "FashionCNN"
+  num_classes: 10
+
+training:
+  epochs: 5
+  grad_accum_steps: 1
+  optimizer: "adam"
+  lr: 0.001
+  momentum: 0.9
+  weight_decay: 0.0
+  scheduler: "cosine"
+  step_size: 3
+  gamma: 0.5
+  plateau_patience: 2
+
+checkpoints:
+  dir: "results/checkpoints"
+  save_every_epoch: true
+  resume_from: null
