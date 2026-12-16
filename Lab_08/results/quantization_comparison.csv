@@ -1,0 +1,8 @@
+Variant,Precision,Backend,Accuracy (%),Size (KB),Latency B1 (ms),Target Tier
+1. Baseline (Teacher FP32),FP32,PyTorch CPU,92.86,3900.5,0.389,Cloud
+2. Pruned (Structured 50% FP32),FP32,PyTorch CPU,90.46,1865.5,0.303,Cloud / Server
+3. Distilled (Student FP32),FP32,PyTorch CPU,85.01,417.2,0.381,Edge (ONNX FP32)
+4. Dynamic Quant (Teacher INT8),INT8 (Linear),fbgemm,92.87,1251.7,0.511,Cloud CPU
+5. Static Quant (Teacher INT8),INT8 (Full),fbgemm,92.94,991.4,0.456,Edge
+6. Pruned + Static Quant (INT8),INT8 (Full),fbgemm,90.48,480.7,0.419,Mobile
+7. Distilled + Static Quant (INT8),INT8 (Full),fbgemm,84.9,114.4,0.36,TinyML / Mobile

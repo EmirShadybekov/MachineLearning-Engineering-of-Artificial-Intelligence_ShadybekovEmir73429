@@ -1,0 +1,5 @@
+Model Variant,Data Pillar,Model Pillar (Params / Size),Compute Pillar (FLOPs / Latency),Energy Proxy (Relative Compute),Test Accuracy (%)
+Oversized Teacher (Baseline),55k Train / 28x28 Normalized,"997,434 (3.81 MB)",16.71M FLOPs / 1.095 ms,1.00x (Baseline),92.86
+Unstructured Global Pruned (90%),"Teacher + 1024 examples, 3-ep Masked FT","100,084 nonzero (0.48 MB CSR)",16.71M dense / 0.323 ms,~1.00x (Dense CPU kernel),91.71
+Structured L2 Pruned (50% Filters),"Teacher + 1024 examples, 3-ep Dense FT","476,474 (1.82 MB)",4.74M FLOPs / 0.247 ms,0.28x,90.46
+"Distilled Student CNN (T=4, a=0.5)","10k examples, teacher logits + labels","105,866 (0.41 MB)",2.23M FLOPs / 0.154 ms,0.13x,85.01

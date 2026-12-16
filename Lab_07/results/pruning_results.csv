@@ -1,0 +1,16 @@
+Method,Target Sparsity (%),Actual Zero Fraction (%),Total Params,NonZero Params,Test Accuracy (%),Latency B1 (ms),Dense .pt Size (KB)
+Global Magnitude,0.0,0.0,997434,997434,92.86,1.079,3900.5
+Global Magnitude,25.0,24.99,997434,748170,91.91,0.604,3900.4
+Global Magnitude,50.0,49.98,997434,498906,92.3,0.335,3900.4
+Global Magnitude,75.0,74.97,997434,249642,92.31,0.289,3900.4
+Global Magnitude,90.0,89.97,997434,100084,91.71,0.323,3900.4
+Global Magnitude,95.0,94.96,997434,50231,89.31,0.331,3900.4
+Layer-wise Magnitude,0.0,0.0,997434,997434,92.86,1.079,3900.5
+Layer-wise Magnitude,25.0,24.99,997434,748170,92.04,0.357,3900.5
+Layer-wise Magnitude,50.0,49.98,997434,498906,90.91,0.308,3900.5
+Layer-wise Magnitude,75.0,74.97,997434,249642,84.83,0.351,3900.5
+Layer-wise Magnitude,90.0,89.97,997434,100084,64.31,0.315,3900.5
+Layer-wise Magnitude,95.0,94.96,997434,50230,27.65,0.91,3900.5
+Structured L2 Filter,10.0,10.9,888665,888665,92.06,1.084,3475.6
+Structured L2 Filter,25.0,26.69,731194,731194,91.83,0.903,2860.5
+Structured L2 Filter,50.0,52.23,476474,476474,90.46,0.37,1865.5

@@ -1,0 +1,4 @@
+Model,Parameters,Disk Size (KB),Batch-1 Latency (ms),Test Accuracy (%)
+Oversized Teacher CNN (~1M),997434,3900.5,1.572,92.86
+Plain Student CNN (~100k),105866,417.2,0.539,85.89
+"Distilled Student CNN (T=4, a=0.5)",105866,417.2,0.154,85.01

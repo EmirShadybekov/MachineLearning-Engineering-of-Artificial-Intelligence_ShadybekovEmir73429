@@ -1,0 +1,40 @@
+{
+  "student_name": "Emir Shadybekov",
+  "student_id": "73429",
+  "project": "Edge-Ready Fashion-MNIST Visual Classifier",
+  "deployment_constraints": {
+    "max_latency_ms": 50.0,
+    "max_size_mb": 5.0
+  },
+  "datasets": {
+    "primary_vision": "Fashion-MNIST (55k train / 5k val / 10k test)",
+    "primary_test_sha256": "7769e9257880465c55a8ac5a6e7e0156902f73d864b5de9a6d39938db2377dce",
+    "tabular_pipeline_reference": "Lab_04 UCI Adult LeakageFreePreprocessor (sha256: c2eceb3535a5efb4f2628934b40480f5e48097fef271bd4d45eec084fb6eceb5)"
+  },
+  "baseline_model": {
+    "architecture": "OversizedFashionCNN",
+    "parameters": 997434,
+    "test_accuracy_pct": 92.86,
+    "size_mb": 3.809,
+    "latency_b1_ms": 0.389
+  },
+  "deployed_candidate": {
+    "architecture": "OversizedFashionCNN (ONNX Runtime)",
+    "artifact": "teacher_oversized.onnx",
+    "parameters": 997434,
+    "onnx_test_accuracy_pct": 92.86,
+    "onnx_size_mb": 3.807,
+    "ort_latency_b1_ms": 0.952,
+    "max_abs_diff_vs_pytorch": 5.245208740234375e-06
+  },
+  "compact_alternative": {
+    "architecture": "StudentFashionCNN (Distilled + ONNX Runtime)",
+    "parameters": 105866,
+    "onnx_test_accuracy_pct": 85.01,
+    "onnx_size_mb": 0.405,
+    "ort_latency_b1_ms": 0.033,
+    "max_abs_diff_vs_pytorch": 1.1444091796875e-05,
+    "quantized_int8_accuracy_pct": 84.9,
+    "quantized_int8_size_mb": 0.112
+  }
+}

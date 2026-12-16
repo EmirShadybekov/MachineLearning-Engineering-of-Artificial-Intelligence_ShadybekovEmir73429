@@ -1,0 +1,6 @@
+Sparsity (%),NonZero Weights,Raw FP32 Dense (KB),Uncompressed Dense .pt (KB),CSR Compressed .npz (KB),Compression Ratio vs Raw,Latency B1 (ms)
+0,997434,3896.2,3900.5,3662.4,1.06,1.079
+50,498906,3896.2,3900.4,2399.8,1.62,0.335
+75,249642,3896.2,3900.4,1216.1,3.2,0.289
+90,100084,3896.2,3900.4,489.9,7.95,0.323
+95,50231,3896.2,3900.4,251.3,15.5,0.331
