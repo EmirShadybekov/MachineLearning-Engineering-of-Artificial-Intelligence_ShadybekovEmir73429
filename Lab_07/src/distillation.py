@@ -1,9 +1,3 @@
-"""
-Lab 7: Task 4 - Knowledge Distillation (Oversized ~1M Teacher -> Compact ~100k Student)
-Course: Machine Learning [CII5SE039CI], Group 03
-Author: Emir Shadybekov (Album: 73429)
-"""
-
 import os
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -60,10 +54,6 @@ def train_student_distilled(
     epochs: int = 8,
     lr: float = 1e-3,
 ):
-    """
-    Distillation Loss:
-    Loss = alpha * CE(student, labels) + (1 - alpha) * T^2 * KL(softmax(student/T) || softmax(teacher/T))
-    """
     set_seed(42)
     teacher_model.eval()
     student = StudentFashionCNN().to(memory_format=torch.channels_last)
@@ -151,7 +141,6 @@ def run_distillation_study(teacher_model, train_loader, val_loader, test_loader,
     df_dist = pd.DataFrame(rows)
     df_dist.to_csv(os.path.join(results_dir, "distillation_comparison.csv"), index=False)
 
-    # Plot validation curve + comparison bar
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.5))
     axes[0].plot(h_plain["epoch"], h_plain["val_acc"] * 100.0, "o--", color="#ff7f0e", linewidth=2, label="Plain Student")
     axes[0].plot(h_dist["epoch"], h_dist["val_acc"] * 100.0, "s-", color="#2ca02c", linewidth=2, label="Distilled Student (T=4, a=0.5)")
@@ -176,6 +165,6 @@ def run_distillation_study(teacher_model, train_loader, val_loader, test_loader,
     plt.savefig(os.path.join(results_dir, "distillation_comparison.png"), dpi=300)
     plt.close()
 
-    print("\n[Task 4] Knowledge Distillation Summary:")
+    print("\nKnowledge Distillation Summary:")
     print(df_dist.to_string(index=False))
     return df_dist

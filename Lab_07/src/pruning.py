@@ -1,9 +1,3 @@
-"""
-Lab 7: Tasks 2 & 3 - Global, Layer-wise, and Structured L2 Pruning + Sparse Storage Analysis
-Course: Machine Learning [CII5SE039CI], Group 03
-Author: Emir Shadybekov (Album: 73429)
-"""
-
 import os
 import copy
 import numpy as np
@@ -75,7 +69,6 @@ def fine_tune_with_fixed_masks(model: nn.Module, masks: dict, train_loader, epoc
             optimizer.zero_grad()
             loss = criterion(model(x), y)
             loss.backward()
-            # Enforce fixed zero mask on gradients so pruned weights stay exactly 0
             for _, w in _prunable_weights(model):
                 if w.grad is not None:
                     w.grad.mul_(masks[id(w)])
@@ -84,10 +77,6 @@ def fine_tune_with_fixed_masks(model: nn.Module, masks: dict, train_loader, epoc
 
 
 def build_structurally_pruned_cnn(teacher: OversizedFashionCNN, prune_ratio: float) -> OversizedFashionCNN:
-    """
-    Physically remove whole Conv2d filters ranked lowest by L2 norm (||F_j||_2)
-    at prune_ratio across conv1, conv2, and conv3, updating downstream input channels.
-    """
     if prune_ratio <= 0.0:
         return copy.deepcopy(teacher)
 
@@ -110,24 +99,19 @@ def build_structurally_pruned_cnn(teacher: OversizedFashionCNN, prune_ratio: flo
     )
 
     with torch.no_grad():
-        # conv1: (c1, 1, 3, 3)
         pruned.conv1.weight.copy_(teacher.conv1.weight[idx1])
         pruned.conv1.bias.copy_(teacher.conv1.bias[idx1])
 
-        # conv2: (c2, c1, 3, 3)
         pruned.conv2.weight.copy_(teacher.conv2.weight[idx2][:, idx1, :, :])
         pruned.conv2.bias.copy_(teacher.conv2.bias[idx2])
 
-        # conv3: (c3, c2, 3, 3)
         pruned.conv3.weight.copy_(teacher.conv3.weight[idx3][:, idx2, :, :])
         pruned.conv3.bias.copy_(teacher.conv3.bias[idx3])
 
-        # fc1: input features are reshaped (c3, 7, 7) -> slice 49 features per kept conv3 channel
         w_fc1_reshaped = teacher.fc1.weight.view(teacher.fc_hidden, teacher.c3, 7, 7)
         pruned.fc1.weight.copy_(w_fc1_reshaped[:, idx3, :, :].reshape(teacher.fc_hidden, len(idx3) * 49))
         pruned.fc1.bias.copy_(teacher.fc1.bias)
 
-        # fc2 unchanged
         pruned.fc2.weight.copy_(teacher.fc2.weight)
         pruned.fc2.bias.copy_(teacher.fc2.bias)
 
@@ -169,7 +153,6 @@ def run_pruning_experiments(
     baseline_pt_path = os.path.join(results_dir, "teacher_oversized.pt")
     baseline_pt_kb = os.path.getsize(baseline_pt_path) / 1024.0
 
-    # 1. Global & Layer-wise Unstructured Magnitude Pruning
     for method in ["Global Magnitude", "Layer-wise Magnitude"]:
         for s in sparsities:
             if s == 0.0:
@@ -223,7 +206,6 @@ def run_pruning_experiments(
                 f"Acc={acc*100:.2f}% | Latency={lat:.3f} ms"
             )
 
-    # 2. Structured L2 Filter Pruning
     criterion = nn.CrossEntropyLoss()
     for r in structured_ratios:
         sm = build_structurally_pruned_cnn(teacher_model, prune_ratio=r)
@@ -268,7 +250,6 @@ def run_pruning_experiments(
     df_sparse = pd.DataFrame(sparse_size_records)
     df_sparse.to_csv(os.path.join(results_dir, "sparse_storage_latency.csv"), index=False)
 
-    # Plot Accuracy vs Sparsity & Latency Comparison
     fig, axes = plt.subplots(1, 2, figsize=(13, 4.8))
     for method, marker, color in [
         ("Global Magnitude", "o-", "#1f77b4"),
@@ -284,7 +265,6 @@ def run_pruning_experiments(
     axes[0].legend()
     axes[0].grid(True, linestyle=":", alpha=0.6)
 
-    # Plot Latency vs Pruning Method
     sub_glob = df_prune[df_prune["Method"] == "Global Magnitude"]
     sub_struct = df_prune[df_prune["Method"] == "Structured L2 Filter"]
     axes[1].plot(sub_glob["Target Sparsity (%)"], sub_glob["Latency B1 (ms)"], "o-", color="#1f77b4", linewidth=2, label="Unstructured Global (Dense Kernel)")

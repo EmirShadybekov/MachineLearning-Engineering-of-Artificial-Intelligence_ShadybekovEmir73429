@@ -1,4 +1,4 @@
-# Lab 7 — Compression on Fashion-MNIST
+# Lab 7. Compression on Fashion-MNIST
 
 The saved 997,434-parameter teacher scored 92.86% on all 10,000 test images. The 0% rows reuse that checkpoint. Each nonzero pruning level starts from the same weights and uses three epochs on the same 1,024 seeded training examples to limit CPU cost. This short recovery budget may penalize aggressive pruning.
 

@@ -1,9 +1,4 @@
-"""
-Lab 7: Compression: Pruning and Distillation - Main Execution Runner
-Course: Machine Learning [CII5SE039CI], Group 03
-Author: Emir Shadybekov (Album: 73429)
-"""
-
+from pathlib import Path
 import os
 import sys
 import pandas as pd
@@ -13,6 +8,9 @@ import torch.optim as optim
 from thop import profile as thop_profile
 
 torch.set_num_threads(4)
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from lab_setup import start_lab
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "src"))
 
@@ -62,7 +60,7 @@ def train_oversized_teacher(train_loader, val_loader, test_loader, results_dir: 
     size_kb = os.path.getsize(ckpt_path) / 1024.0
 
     print(
-        f"\n[Task 1] Oversized Teacher Summary: Params={count_parameters(teacher):,}, "
+        f"\nOversized Teacher Summary: Params={count_parameters(teacher):,}, "
         f"Test Acc={test_acc*100:.2f}%, Size={size_kb:.1f} KB ({size_kb/1024:.2f} MB), Latency={lat:.3f} ms"
     )
     return teacher, test_acc, size_kb, lat
@@ -75,27 +73,18 @@ def compute_macs(model: nn.Module) -> int:
 
 
 def main():
-    if sys.stdout.encoding and sys.stdout.encoding.lower() != "utf-8":
-        try:
-            sys.stdout.reconfigure(encoding="utf-8")
-        except Exception:
-            pass
+    start_lab(__file__)
 
     lab_dir = os.path.dirname(os.path.abspath(__file__))
     results_dir = os.path.join(lab_dir, "results")
     os.makedirs(results_dir, exist_ok=True)
 
-    print("=" * 80)
-    print(" EXECUTING LAB 7: COMPRESSION - PRUNING AND DISTILLATION")
-    print(" Student: Emir Shadybekov (Album: 73429) - Vistula University")
-    print("=" * 80)
-
     train_loader, val_loader, test_loader = get_fashion_loaders(batch_size=128, seed=42)
 
-    print("\n[Task 1] Training Oversized Baseline CNN (~1M Parameters)...")
+    print("\nTraining Oversized Baseline CNN (~1M Parameters)...")
     teacher, t_acc, t_kb, t_lat = train_oversized_teacher(train_loader, val_loader, test_loader, results_dir, epochs=8)
 
-    print("\n[Tasks 2 & 3] Running Global, Layer-wise, and Structured Pruning + Sparse Storage Study...")
+    print("\nRunning Global, Layer-wise, and Structured Pruning + Sparse Storage Study...")
     # Fixed training budget for CPU replication. Keep the official test set intact.
     n = int(os.getenv("PRUNE_SAMPLES", "1024"))
     full_loader = train_loader
@@ -106,12 +95,11 @@ def main():
     else:
         df_prune, df_sparse, _ = run_pruning_experiments(teacher, train_loader, test_loader, results_dir)
 
-    print("\n[Task 4] Running Knowledge Distillation (Teacher -> 100k Student)...")
+    print("\nRunning Knowledge Distillation (Teacher -> 100k Student)...")
     train_loader = torch.utils.data.DataLoader(torch.utils.data.Subset(full_loader.dataset, range(10000)), batch_size=128, shuffle=True)
     teacher.to(memory_format=torch.channels_last)
     df_dist = run_distillation_study(teacher, train_loader, val_loader, test_loader, results_dir, epochs=8)
 
-    # Task 5: Chapter 9 Efficiency Pillars Summary Table
     struct_50_model = OversizedFashionCNN(c1=16, c2=32, c3=64, fc_hidden=144)
     struct_50_path = os.path.join(results_dir, "structured_pruned_50.pt")
     struct_50_model.load_state_dict(torch.load(struct_50_path, weights_only=True))
@@ -141,7 +129,7 @@ def main():
         },
         {
             "Model Variant": "Unstructured Global Pruned (90%)",
-            "Data Pillar": "Teacher + 1024 examples, 3-ep Masked FT",
+            "Data Pillar": f"Teacher + {n} examples, 3-ep Masked FT",
             "Model Pillar (Params / Size)": f"{nz_90:,} nonzero ({csr_90_kb/1024:.2f} MB CSR)",
             "Compute Pillar (FLOPs / Latency)": f"{2*macs_teacher/1e6:.2f}M dense / {df_prune[(df_prune['Method']=='Global Magnitude') & (df_prune['Target Sparsity (%)']==90.0)]['Latency B1 (ms)'].iloc[0]:.3f} ms",
             "Energy Proxy (Relative Compute)": "~1.00x (Dense CPU kernel)",
@@ -149,7 +137,7 @@ def main():
         },
         {
             "Model Variant": "Structured L2 Pruned (50% Filters)",
-            "Data Pillar": "Teacher + 1024 examples, 3-ep Dense FT",
+            "Data Pillar": f"Teacher + {n} examples, 3-ep Dense FT",
             "Model Pillar (Params / Size)": f"{count_parameters(struct_50_model):,} ({struct_50_kb/1024:.2f} MB)",
             "Compute Pillar (FLOPs / Latency)": f"{2*macs_struct50/1e6:.2f}M FLOPs / {struct_50_lat:.3f} ms",
             "Energy Proxy (Relative Compute)": f"{macs_struct50/macs_teacher:.2f}x",
@@ -166,13 +154,8 @@ def main():
     ]
     df_pillars = pd.DataFrame(pillars_rows)
     df_pillars.to_csv(os.path.join(results_dir, "ch9_efficiency_pillars.csv"), index=False)
-    print("\n[Task 5] Chapter 9 Efficiency Pillars Summary:")
+    print("\nChapter 9 Efficiency Pillars Summary:")
     print(df_pillars.to_string(index=False))
-
-    print("\n" + "=" * 80)
-    print(" ALL LAB 7 EXPERIMENTS COMPLETED SUCCESSFULLY!")
-    print("=" * 80)
-
 
 if __name__ == "__main__":
     main()

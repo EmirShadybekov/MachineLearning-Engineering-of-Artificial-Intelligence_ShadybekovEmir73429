@@ -1,9 +1,3 @@
-"""
-Lab 7: Compression Architectures (Oversized ~1M Teacher CNN & Compact ~100k Student CNN)
-Course: Machine Learning [CII5SE039CI], Group 03
-Author: Emir Shadybekov (Album: 73429)
-"""
-
 import os
 import random
 import time
@@ -46,13 +40,6 @@ def get_fashion_loaders(root_data_dir: str = None, batch_size: int = 128, seed: 
 
 
 class OversizedFashionCNN(nn.Module):
-    """
-    Oversized Baseline CNN (~997,434 parameters, ~1M target):
-    Conv(1, 32, 3, pad=1) -> ReLU -> MaxPool(2) ->
-    Conv(32, 64, 3, pad=1) -> ReLU -> MaxPool(2) ->
-    Conv(64, 128, 3, pad=1) -> ReLU ->
-    Flatten(128*7*7=6272) -> Linear(6272, 144) -> ReLU -> Linear(144, 10)
-    """
     def __init__(self, c1: int = 32, c2: int = 64, c3: int = 128, fc_hidden: int = 144, num_classes: int = 10):
         super().__init__()
         self.c1 = c1
@@ -86,12 +73,6 @@ class OversizedFashionCNN(nn.Module):
 
 
 class StudentFashionCNN(nn.Module):
-    """
-    Compact Student CNN (~105,866 parameters, ~100k target):
-    Conv(1, 16, 3, pad=1) -> ReLU -> MaxPool(2) ->
-    Conv(16, 32, 3, pad=1) -> ReLU -> MaxPool(2) ->
-    Flatten(1568) -> Linear(1568, 64) -> ReLU -> Linear(64, 10)
-    """
     def __init__(self, num_classes: int = 10):
         super().__init__()
         self.conv1 = nn.Conv2d(1, 16, kernel_size=3, padding=1)
