@@ -1,25 +1,8 @@
-"""
-Lab 5: Frameworks and automatic differentiation
-Course: Machine Learning [CII5SE039CI], Group 03
-Institution: Faculty of Computer Science, Graphics and Architecture, Vistula University
-Author: Emir Shadybekov (Album: 73429)
-
-Task 1, 2, 3: Scalar Automatic Differentiation Engine (Value node)
-- Stores data, gradient, parent nodes, and local derivative rule.
-- Implements addition, multiplication, powers, and ReLU.
-- Implements topological backward pass with gradient accumulation (+=).
-"""
-
 import math
 from typing import Set, Tuple, Union
 
 
 class Value:
-    """
-    A scalar Value node representing a computational graph vertex.
-    Stores numerical data, accumulated gradient, parent nodes, operation symbol,
-    and a local backward propagation rule.
-    """
     def __init__(self, data: Union[int, float], _children: Tuple['Value', ...] = (), _op: str = ''):
         self.data: float = float(data)
         self.grad: float = 0.0
@@ -30,14 +13,11 @@ class Value:
     def __repr__(self) -> str:
         return f"Value(data={self.data:.6f}, grad={self.grad:.6f})"
 
-    # --- Task 2: Core Arithmetic Operations with Graph Construction ---
-
     def __add__(self, other: Union['Value', int, float]) -> 'Value':
         other = other if isinstance(other, Value) else Value(other)
         out = Value(self.data + other.data, (self, other), '+')
 
         def _backward():
-            # Local derivatives: d(out)/d(self) = 1, d(out)/d(other) = 1
             self.grad += 1.0 * out.grad
             other.grad += 1.0 * out.grad
         out._backward = _backward
@@ -52,7 +32,6 @@ class Value:
         out = Value(self.data * other.data, (self, other), '*')
 
         def _backward():
-            # Local derivatives: d(out)/d(self) = other, d(out)/d(other) = self
             self.grad += other.data * out.grad
             other.grad += self.data * out.grad
         out._backward = _backward
@@ -67,7 +46,6 @@ class Value:
         out = Value(self.data ** other, (self,), f'**{other}')
 
         def _backward():
-            # Power rule: d(x^n)/dx = n * x^(n - 1)
             self.grad += (other * (self.data ** (other - 1))) * out.grad
         out._backward = _backward
 
@@ -77,13 +55,10 @@ class Value:
         out = Value(max(0.0, self.data), (self,), 'ReLU')
 
         def _backward():
-            # ReLU derivative: 1.0 if x > 0 else 0.0
             self.grad += (1.0 if self.data > 0.0 else 0.0) * out.grad
         out._backward = _backward
 
         return out
-
-    # --- Auxiliary Operations for Training & Loss Computation ---
 
     def __neg__(self) -> 'Value':
         return self * -1.0
@@ -114,7 +89,6 @@ class Value:
 
     def exp(self) -> 'Value':
         """Exponential function."""
-        # Clip to prevent overflow
         val = min(max(self.data, -500.0), 500.0)
         e = math.exp(val)
         out = Value(e, (self,), 'exp')
@@ -136,22 +110,12 @@ class Value:
         out = Value(s, (self,), 'sigmoid')
 
         def _backward():
-            # Derivative of sigmoid: s * (1 - s)
             self.grad += (s * (1.0 - s)) * out.grad
         out._backward = _backward
 
         return out
 
-    # --- Task 3: Backward Pass via Topological Sort ---
-
     def backward(self):
-        """
-        Executes reverse-mode automatic differentiation:
-        1. Topologically sorts all ancestor nodes in the computation graph.
-        2. Initializes the root gradient to 1.0 (d(root)/d(root) = 1).
-        3. Visits nodes in reverse topological order.
-        4. Accumulates incoming gradients (+=) to preserve multivariable chain rule branching.
-        """
         topo = []
         visited = set()
 
@@ -164,9 +128,11 @@ class Value:
 
         build_topo(self)
 
-        # Base gradient for the output node
+        # Reset intermediates on repeated calls while leaf gradients accumulate.
+        for node in topo:
+            if node._prev:
+                node.grad = 0.0
         self.grad = 1.0
 
-        # Propagate gradients backwards
         for node in reversed(topo):
             node._backward()

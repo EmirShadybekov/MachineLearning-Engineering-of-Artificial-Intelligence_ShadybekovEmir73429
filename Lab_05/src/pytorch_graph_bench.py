@@ -1,15 +1,3 @@
-"""
-Lab 5: PyTorch Graph Inspection, Execution Modes, and Tensor Contiguity
-Course: Machine Learning [CII5SE039CI], Group 03
-Author: Emir Shadybekov (Album: 73429)
-
-Task 6:
-- Inspect computation graph in PyTorch (TorchScript IR / Torch FX).
-- Compare eager execution vs torch.compile or torch.jit.trace after warm-up.
-- Inspect tensor shape, dtype, strides, and contiguity.
-- Measure how non-contiguous memory views degrade operation speed.
-"""
-
 import os
 import sys
 import time
@@ -41,24 +29,17 @@ def inspect_model_graph(model, dummy_input):
     graph_code = str(traced.code)
 
     print("TorchScript Graph IR:")
-    print("-" * 50)
     for line in graph_ir.strip().split("\n")[:15]:
         print(" ", line)
     print("  ... [truncated for readability]")
-    print("-" * 50)
 
     return graph_ir, graph_code
 
 
 def benchmark_execution_modes(model, dummy_input, num_runs=100, warmup=10):
-    """
-    Compares eager execution against torch.compile or torch.jit.trace / torch.jit.script.
-    Uses median of 100 runs after 10 warm-up runs.
-    """
     print("\n--- 2. Eager vs. Compiled / Traced Execution ---")
     model.eval()
 
-    # 1. Eager Mode Benchmark
     with torch.no_grad():
         for _ in range(warmup):
             _ = model(dummy_input)
@@ -72,7 +53,6 @@ def benchmark_execution_modes(model, dummy_input, num_runs=100, warmup=10):
     median_eager = float(np.median(eager_times))
     print(f"Eager Execution:        Median = {median_eager:.4f} ms (over {num_runs} runs)")
 
-    # 2. TorchScript Traced Mode
     traced_model = torch.jit.trace(model, dummy_input)
     with torch.no_grad():
         for _ in range(warmup):
@@ -87,7 +67,6 @@ def benchmark_execution_modes(model, dummy_input, num_runs=100, warmup=10):
     median_traced = float(np.median(traced_times))
     print(f"TorchScript (JIT Trace): Median = {median_traced:.4f} ms")
 
-    # 3. TorchScript Scripted Mode
     scripted_model = torch.jit.script(model)
     with torch.no_grad():
         for _ in range(warmup):
@@ -102,7 +81,6 @@ def benchmark_execution_modes(model, dummy_input, num_runs=100, warmup=10):
     median_scripted = float(np.median(scripted_times))
     print(f"TorchScript (JIT Script): Median = {median_scripted:.4f} ms")
 
-    # 4. Attempt torch.compile (with graceful fallback if unsupported on Windows/CPU)
     compiled_status = "Unsupported on current environment"
     median_compiled = None
     try:
@@ -123,7 +101,6 @@ def benchmark_execution_modes(model, dummy_input, num_runs=100, warmup=10):
     except Exception as e:
         print(f"torch.compile not fully supported on this platform ({e.__class__.__name__}), using TorchScript as prescribed.")
 
-    # Results table
     records = [
         {"Execution Mode": "PyTorch Eager", "Median Latency (ms)": round(median_eager, 4), "Speedup vs Eager": "1.00x (Baseline)"},
         {"Execution Mode": "TorchScript (JIT Trace)", "Median Latency (ms)": round(median_traced, 4), "Speedup vs Eager": f"{median_eager / median_traced:.2f}x"},
@@ -137,17 +114,11 @@ def benchmark_execution_modes(model, dummy_input, num_runs=100, warmup=10):
 
 
 def inspect_tensor_representation_and_contiguity(num_runs=100, warmup=10):
-    """
-    Inspects tensor shape, dtype, strides, contiguity,
-    and measures how a non-contiguous view degrades operation speed.
-    """
     print("\n--- 3. Tensor Representation & Contiguity Benchmarks ---")
 
-    # Allocate large 2D matrix (2048 x 2048 = 4M elements, ~16 MB in memory)
     size = 2048
     A_contig = torch.randn(size, size, dtype=torch.float32)
 
-    # Create non-contiguous tensor via transpose
     B_non_contig = A_contig.t()
 
     print(f"Contiguous Tensor A:")
@@ -165,9 +136,6 @@ def inspect_tensor_representation_and_contiguity(num_runs=100, warmup=10):
     assert A_contig.is_contiguous() is True
     assert B_non_contig.is_contiguous() is False
 
-    # Benchmark: Row-wise reduction sum(dim=1)
-    # Contiguous: elements along dim=1 are adjacent in memory -> maximum L1/L2 cache-line hit rate.
-    # Non-contiguous: elements along dim=1 have stride 2048 -> each read incurs a cache miss!
     with torch.no_grad():
         for _ in range(warmup):
             _ = torch.sum(A_contig, dim=1)
@@ -221,30 +189,24 @@ def run_graph_and_contiguity_benchmarks(results_dir: str = None):
         curr_dir = os.path.dirname(os.path.abspath(__file__))
         results_dir = os.path.join(os.path.dirname(curr_dir), "results")
     os.makedirs(results_dir, exist_ok=True)
-    print("=" * 80)
     print(" TASK 6: PYTORCH GRAPH INSPECTION, EXECUTION MODES & CONTIGUITY")
-    print("=" * 80)
 
     model = BenchmarkModel()
     dummy_input = torch.randn(128, 2)
 
-    # 1. Graph inspection
     graph_ir, graph_code = inspect_model_graph(model, dummy_input)
     with open(f"{results_dir}/pytorch_graph_ir.txt", "w", encoding="utf-8") as f:
         f.write("=== TorchScript Graph IR ===\n" + graph_ir + "\n\n=== TorchScript Code ===\n" + graph_code)
     print(f"[Saved] Graph IR written to: {results_dir}/pytorch_graph_ir.txt")
 
-    # 2. Execution modes
     df_modes = benchmark_execution_modes(model, dummy_input, num_runs=100, warmup=10)
     df_modes.to_csv(f"{results_dir}/eager_vs_compiled.csv", index=False)
     print(f"[Saved] Execution mode comparison saved to: {results_dir}/eager_vs_compiled.csv")
 
-    # 3. Contiguity
     df_contig, med_c, med_nc, slowdown = inspect_tensor_representation_and_contiguity(num_runs=100, warmup=10)
     df_contig.to_csv(f"{results_dir}/contiguity_benchmark.csv", index=False)
     print(f"[Saved] Contiguity benchmark saved to: {results_dir}/contiguity_benchmark.csv")
 
-    # 4. Plot Contiguity Benchmark
     fig, ax = plt.subplots(figsize=(7, 4.5))
     bars = ax.bar(["Contiguous", "Non-Contiguous\n(Transposed)"], [med_c, med_nc], color=['#2ca02c', '#d62728'], width=0.5)
     ax.set_ylabel("Execution Time (ms)", fontsize=11)
@@ -261,7 +223,6 @@ def run_graph_and_contiguity_benchmarks(results_dir: str = None):
     print(f"[Saved] Contiguity benchmark plot saved to: {plot_path}")
 
     return df_modes, df_contig
-
 
 if __name__ == "__main__":
     run_graph_and_contiguity_benchmarks()

@@ -1,16 +1,3 @@
-"""
-Lab 5: Tiny Model on make_moons (2 -> 8 -> 1, Sigmoid, BCE Loss)
-Course: Machine Learning [CII5SE039CI], Group 03
-Author: Emir Shadybekov (Album: 73429)
-
-Task 5:
-- Dataset: make_moons(n_samples=1000, noise=0.1, random_state=42)
-- Architecture: 2 -> 8 -> 1, sigmoid, BCE loss
-- Train custom Value model and PyTorch model
-- Benchmark training speed: 1 warm-up, then median of 5 runs
-- Compare speed and plot decision boundary
-"""
-
 import os
 import time
 import math
@@ -25,11 +12,8 @@ import torch.optim as optim
 from engine import Value
 
 
-# --- Custom Value Model Components ---
-
 class Neuron:
     def __init__(self, nin: int, nonlin: bool = True):
-        # Xavier/He normal-like initialization
         scale = math.sqrt(2.0 / nin)
         self.w = [Value(random.gauss(0.0, scale)) for _ in range(nin)]
         self.b = Value(0.0)
@@ -70,8 +54,6 @@ class TinyCustomMLP:
         return self.l1.parameters() + self.l2.parameters()
 
 
-# --- PyTorch Model Components ---
-
 class TinyPyTorchMLP(nn.Module):
     def __init__(self):
         super().__init__()
@@ -86,14 +68,10 @@ class TinyPyTorchMLP(nn.Module):
         return self.net(x)
 
 
-# --- Dataset Generation ---
-
 def get_moon_data():
     X, y = make_moons(n_samples=1000, noise=0.1, random_state=42)
     return X, y
 
-
-# --- Training Routines ---
 
 def train_custom_model(X, y, epochs=25, lr=0.1, batch_size=64):
     random.seed(42)
@@ -101,39 +79,32 @@ def train_custom_model(X, y, epochs=25, lr=0.1, batch_size=64):
     N = len(X)
 
     for epoch in range(epochs):
-        # Mini-batch shuffling
         indices = list(range(N))
         random.shuffle(indices)
 
         for start_idx in range(0, N, batch_size):
             batch_ids = indices[start_idx:min(start_idx + batch_size, N)]
-            
-            # Forward pass
+
             total_loss = Value(0.0)
             B = len(batch_ids)
             for i in batch_ids:
                 xi = [Value(X[i][0]), Value(X[i][1])]
                 yi = y[i]
                 y_pred = model(xi)
-                
-                # Binary Cross-Entropy Loss: - (y * log(p) + (1 - y) * log(1 - p))
+
                 loss_i = -(yi * y_pred.log() + (1.0 - yi) * (1.0 - y_pred).log())
                 total_loss = total_loss + loss_i
 
             batch_loss = total_loss * (1.0 / B)
 
-            # Zero grad
             for p in model.parameters():
                 p.grad = 0.0
 
-            # Backward pass
             batch_loss.backward()
 
-            # SGD update
             for p in model.parameters():
                 p.data -= lr * p.grad
 
-    # Evaluate final loss and accuracy
     correct = 0
     total_loss_val = 0.0
     for i in range(N):
@@ -182,8 +153,6 @@ def train_pytorch_model(X, y, epochs=25, lr=0.1, batch_size=64):
     return model, final_loss, acc
 
 
-# --- Timing Benchmark ---
-
 def benchmark_tiny_models(results_dir: str = None):
     if results_dir is None:
         curr_dir = os.path.dirname(os.path.abspath(__file__))
@@ -198,12 +167,10 @@ def benchmark_tiny_models(results_dir: str = None):
     print(f"Dataset: make_moons (N=1000, noise=0.1)")
     print(f"Hyperparameters: epochs={epochs}, batch_size={batch_size}, lr={lr}")
 
-    # 1. Warm-up runs
     print("\nExecuting warm-up runs (1 run each)...")
     _ = train_custom_model(X, y, epochs=epochs, lr=lr, batch_size=batch_size)
     _ = train_pytorch_model(X, y, epochs=epochs, lr=lr, batch_size=batch_size)
 
-    # 2. Benchmark 5 runs for Custom Model
     print("Benchmarking Custom Value Model (5 runs)...")
     custom_times = []
     custom_model, custom_loss, custom_acc = None, 0.0, 0.0
@@ -215,7 +182,6 @@ def benchmark_tiny_models(results_dir: str = None):
         custom_times.append(elapsed)
         print(f"  Run {r+1}: {elapsed:.4f} s (Loss: {custom_loss:.4f}, Acc: {custom_acc*100:.2f}%)")
 
-    # 3. Benchmark 5 runs for PyTorch Model
     print("Benchmarking PyTorch Model (5 runs)...")
     pytorch_times = []
     pytorch_model, pytorch_loss, pytorch_acc = None, 0.0, 0.0
@@ -231,12 +197,10 @@ def benchmark_tiny_models(results_dir: str = None):
     median_pytorch = float(np.median(pytorch_times))
     ratio = median_custom / median_pytorch
 
-    print("-" * 80)
     print(f"Custom Model:  Median = {median_custom:.4f} s | Acc = {custom_acc*100:.2f}% | Loss = {custom_loss:.4f}")
     print(f"PyTorch Model: Median = {median_pytorch:.4f} s | Acc = {pytorch_acc*100:.2f}% | Loss = {pytorch_loss:.4f}")
     print(f"Speedup Factor: PyTorch is {ratio:.2f}x faster than pure-Python scalar autograd")
 
-    # Save summary table
     summary_data = [
         {
             "Framework": "Custom Autograd (Value)",
@@ -262,7 +226,6 @@ def benchmark_tiny_models(results_dir: str = None):
     df_summary.to_csv(csv_path, index=False)
     print(f"[Saved] Benchmark summary saved to: {csv_path}")
 
-    # Plot decision boundary comparison
     plot_decision_boundaries(X, y, custom_model, pytorch_model, f"{results_dir}/decision_boundary.png")
 
     return df_summary, ratio
@@ -277,7 +240,6 @@ def plot_decision_boundaries(X, y, custom_model, pytorch_model, save_path):
 
     fig, axes = plt.subplots(1, 2, figsize=(14, 6))
 
-    # 1. Custom Model Decision Surface
     Z_custom = []
     for pt in grid_points:
         p = custom_model([Value(pt[0]), Value(pt[1])]).data
@@ -291,7 +253,6 @@ def plot_decision_boundaries(X, y, custom_model, pytorch_model, save_path):
     ax1.set_xlabel("x1")
     ax1.set_ylabel("x2")
 
-    # 2. PyTorch Model Decision Surface
     with torch.no_grad():
         grid_tensor = torch.tensor(grid_points, dtype=torch.float32)
         Z_pytorch = pytorch_model(grid_tensor).numpy().reshape(xx.shape)
@@ -307,7 +268,6 @@ def plot_decision_boundaries(X, y, custom_model, pytorch_model, save_path):
     plt.savefig(save_path, dpi=300)
     plt.close()
     print(f"[Saved] Decision boundary comparison plot saved to: {save_path}")
-
 
 if __name__ == "__main__":
     benchmark_tiny_models()
