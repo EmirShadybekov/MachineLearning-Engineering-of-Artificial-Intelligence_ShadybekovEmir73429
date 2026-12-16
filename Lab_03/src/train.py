@@ -1,13 +1,3 @@
-"""
-Lab 3: Training loop and Architectural Trade-off plots
-Course: Machine Learning [CII5SE039CI], Group 03
-Akademia Finansów i Biznesu Vistula w Warszawie
-Author: Emir Shadybekov (Album: 73429)
-
-Trains MLP, CNN, and Attention models for 5 epochs on Fashion-MNIST using Adam (lr=1e-3, batch=128).
-Plots accuracy vs. parameters and accuracy vs. latency.
-"""
-
 import os
 import sys
 import torch
@@ -57,7 +47,6 @@ def train_single_model(model: nn.Module, train_loader, val_loader, test_loader, 
         train_loss = total_loss / total
         train_acc = correct / total
 
-        # Validation evaluation
         model.eval()
         v_loss, v_correct, v_total = 0.0, 0, 0
         with torch.no_grad():
@@ -79,7 +68,6 @@ def train_single_model(model: nn.Module, train_loader, val_loader, test_loader, 
 
         print(f"  Epoch {epoch:02d}/{epochs:02d} | Train Acc: {train_acc*100:.2f}% | Val Acc: {val_acc*100:.2f}%")
 
-    # Final test evaluation
     model.eval()
     t_loss, t_correct, t_total = 0.0, 0, 0
     with torch.no_grad():
@@ -97,16 +85,12 @@ def train_single_model(model: nn.Module, train_loader, val_loader, test_loader, 
 
 
 def plot_tradeoffs(summary_df: pd.DataFrame, save_path: str):
-    """
-    Step 5: Plot accuracy against parameters and against latency.
-    """
     os.makedirs(os.path.dirname(save_path), exist_ok=True)
     fig, axes = plt.subplots(1, 3, figsize=(16, 5))
-    
+
     colors = {'MLP': '#1f77b4', 'CNN': '#2ca02c', 'Attention': '#d62728'}
     markers = {'MLP': 'o', 'CNN': 's', 'Attention': '^'}
 
-    # 1. Accuracy vs Parameters
     ax1 = axes[0]
     for _, row in summary_df.iterrows():
         m = row['Model']
@@ -120,7 +104,6 @@ def plot_tradeoffs(summary_df: pd.DataFrame, save_path: str):
     ax1.set_title("Accuracy vs. Parameter Count", fontsize=12, fontweight='bold')
     ax1.grid(True, linestyle=':', alpha=0.6)
 
-    # 2. Accuracy vs Latency (Batch 1)
     ax2 = axes[1]
     for _, row in summary_df.iterrows():
         m = row['Model']
@@ -134,7 +117,6 @@ def plot_tradeoffs(summary_df: pd.DataFrame, save_path: str):
     ax2.set_title("Accuracy vs. Batch 1 Latency", fontsize=12, fontweight='bold')
     ax2.grid(True, linestyle=':', alpha=0.6)
 
-    # 3. Accuracy vs Latency (Batch 128)
     ax3 = axes[2]
     for _, row in summary_df.iterrows():
         m = row['Model']
@@ -156,15 +138,13 @@ def plot_tradeoffs(summary_df: pd.DataFrame, save_path: str):
 
 def run_training_and_tradeoffs():
     set_seed(42)
-    print("\n[Task 1] Preparing Fashion-MNIST DataLoaders (Batch size 128)...")
+    print("\nPreparing Fashion-MNIST DataLoaders (Batch size 128)...")
     train_loader, val_loader, test_loader = get_dataloaders(batch_size=128, seed=42)
 
-    # Profiling
-    print("\n[Task 3] Profiling FLOPs, Parameters, and Inference Latencies...")
+    print("\nProfiling FLOPs, Parameters, and Inference Latencies...")
     cost_df = profile_models()
 
-    # Training
-    print("\n[Task 4] Training MLP, CNN, and Attention Models (5 Epochs, Adam lr=1e-3)...")
+    print("\nTraining MLP, CNN, and Attention Models (5 Epochs, Adam lr=1e-3)...")
     models = {
         "MLP": FashionMLP(),
         "CNN": FashionCNN(),
@@ -177,27 +157,21 @@ def run_training_and_tradeoffs():
         test_acc, test_loss, _ = train_single_model(model, train_loader, val_loader, test_loader, epochs=5, lr=1e-3)
         accuracies[name] = round(test_acc * 100.0, 2)
 
-    # Merge results
     cost_df["Test Accuracy (%)"] = cost_df["Model"].map(accuracies)
 
-    # Save results table
     curr_dir = os.path.dirname(os.path.abspath(__file__))
     results_dir = os.path.join(os.path.dirname(curr_dir), "results")
     os.makedirs(results_dir, exist_ok=True)
-    
+
     csv_path = os.path.join(results_dir, "architecture_comparison.csv")
     cost_df.to_csv(csv_path, index=False)
     print(f"\n[Saved] Comprehensive architectural comparison saved to: {csv_path}")
 
-    # Plot trade-offs
     plot_path = os.path.join(results_dir, "tradeoffs.png")
     plot_tradeoffs(cost_df, save_path=plot_path)
 
-    print("\n" + "=" * 80)
     print(" LAB 3 FINAL ARCHITECTURAL COMPARISON TABLE")
-    print("=" * 80)
     print(cost_df.to_string(index=False))
-
 
 if __name__ == "__main__":
     run_training_and_tradeoffs()
