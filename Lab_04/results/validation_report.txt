@@ -33,7 +33,6 @@ Total Rows: 48842, Total Columns: 15
   - native-country    : NaN=857   | '?'=0     | Total Missing=857   (1.75%)
 
 4. CONCLUSION:
-  Validation executed strictly without silently dropping any rows.
-  Detected missing values in 'workclass', 'occupation', and 'native-country'.
-  Range bounds verified against domain constraints.
+  Schema errors: 0, range errors: 0
+  No rows removed.
 ======================================================================

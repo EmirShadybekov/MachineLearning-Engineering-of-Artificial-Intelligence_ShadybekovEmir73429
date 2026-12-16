@@ -1,15 +1,3 @@
-"""
-Lab 4: Label Quality Audit and Dataset Hashing
-Course: Machine Learning [CII5SE039CI], Group 03
-Akademia Finansów i Biznesu Vistula w Warszawie
-Author: Emir Shadybekov (Album: 73429)
-
-Task 6 & 7:
-- Duplicate-conflict audit: find identical feature vectors with conflicting income labels
-- 50-row data dictionary validity audit
-- SHA256 dataset hashing and config.yaml export
-"""
-
 import os
 import hashlib
 import yaml
@@ -18,18 +6,11 @@ import pandas as pd
 
 
 def audit_label_quality(df: pd.DataFrame, results_dir: str):
-    """
-    Task 6:
-    - Draw 50 random rows for manual inspection against data dictionary.
-    - Duplicate-conflict audit: find duplicate feature rows with conflicting income labels.
-    """
-    print("\n[Step 6] Running Label-Quality and Conflict Audit...")
+    print("\nRunning Label-Quality and Conflict Audit...")
     income_col = 'income' if 'income' in df.columns else 'class'
     feature_cols = [c for c in df.columns if c != income_col]
 
-    # Find duplicate feature vectors with conflicting labels
-    # Group by all feature columns and count unique labels
-    grouped = df.groupby(feature_cols)[income_col].nunique()
+    grouped = df.groupby(feature_cols, observed=True, dropna=False)[income_col].nunique()
     conflict_feature_indices = grouped[grouped > 1]
     num_conflicts = len(conflict_feature_indices)
 
@@ -41,7 +22,6 @@ def audit_label_quality(df: pd.DataFrame, results_dir: str):
     conflict_rows.to_csv(conflict_path, index=False)
     print(f"  [Saved] Conflicting rows saved to: {conflict_path} ({len(conflict_rows)} affected rows)")
 
-    # 50 random rows audit against data dictionary
     sample_50 = df.sample(n=50, random_state=42)
     sample_path = os.path.join(results_dir, "audit_sample_50.csv")
     sample_50.to_csv(sample_path, index=False)
@@ -55,12 +35,7 @@ def audit_label_quality(df: pd.DataFrame, results_dir: str):
 
 
 def compute_dataset_hash_and_config(processed_array: np.ndarray, results_dir: str):
-    """
-    Task 7: Compute SHA256 hash of processed dataset.
-    Store with config YAML.
-    """
-    print("\n[Step 7] Computing SHA256 Hash and Generating config.yaml...")
-    # Compute SHA256 of byte representation
+    print("\nComputing SHA256 Hash and Generating config.yaml...")
     data_bytes = processed_array.tobytes()
     hasher = hashlib.sha256()
     hasher.update(data_bytes)
@@ -69,13 +44,11 @@ def compute_dataset_hash_and_config(processed_array: np.ndarray, results_dir: st
     print(f"  Processed Dataset Shape: {processed_array.shape}")
     print(f"  SHA256 Hash: {sha256_hash}")
 
-    # Write hash to text file
     hash_path = os.path.join(results_dir, "processed_hash.txt")
     with open(hash_path, "w", encoding="utf-8") as f:
         f.write(sha256_hash + "\n")
     print(f"  [Saved] SHA256 hash saved to: {hash_path}")
 
-    # Configuration dictionary
     config = {
         'pipeline_metadata': {
             'project': 'UCI Adult Data Pipeline and Quality',

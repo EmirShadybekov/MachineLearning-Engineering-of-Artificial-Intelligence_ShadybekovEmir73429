@@ -1,20 +1,6 @@
-"""
-Lab 4: Data Validation and Schema Auditing
-Course: Machine Learning [CII5SE039CI], Group 03
-Akademia Finansów i Biznesu Vistula w Warszawie
-Author: Emir Shadybekov (Album: 73429)
-
-Task 3: Validation step.
-- Schema verification (types, categories, ints)
-- Ranges: age 17-90, hours 1-99, capital-gain 0-99999, capital-loss 0-4356
-- Null policy: '?' means missing
-- Report violations without silently dropping rows.
-"""
-
 import os
 import pandas as pd
 import numpy as np
-
 
 SCHEMA = {
     'types': {
@@ -44,10 +30,6 @@ SCHEMA = {
 
 
 def validate_dataset(df: pd.DataFrame, report_save_path: str = None) -> dict:
-    """
-    Executes schema, type, range, and missing-value validations.
-    Returns a dictionary of violations and logs a report.
-    """
     report_lines = []
     report_lines.append("=" * 70)
     report_lines.append("UCI ADULT DATASET VALIDATION REPORT")
@@ -62,7 +44,6 @@ def validate_dataset(df: pd.DataFrame, report_save_path: str = None) -> dict:
         'question_mark_counts': {}
     }
 
-    # 1. Type validation
     report_lines.append("\n1. SCHEMA & TYPE VALIDATION:")
     for col, expected_type in SCHEMA['types'].items():
         if col not in df.columns:
@@ -74,16 +55,15 @@ def validate_dataset(df: pd.DataFrame, report_save_path: str = None) -> dict:
         actual_dtype = str(df[col].dtype)
         is_valid = True
         if expected_type == 'int':
-            is_valid = pd.api.types.is_numeric_dtype(df[col])
+            is_valid = pd.api.types.is_numeric_dtype(df[col]) and df[col].dropna().mod(1).eq(0).all()
         elif expected_type == 'category':
-            is_valid = pd.api.types.is_categorical_dtype(df[col]) or pd.api.types.is_object_dtype(df[col])
-            
+            is_valid = isinstance(df[col].dtype, pd.CategoricalDtype) or pd.api.types.is_string_dtype(df[col].dtype)
+
         status = "OK" if is_valid else "TYPE MISMATCH"
         report_lines.append(f"  - {col:<18}: Expected {expected_type:<8} | Actual {actual_dtype:<15} [{status}]")
         if not is_valid:
             violations['type_violations'][col] = f"Expected {expected_type}, got {actual_dtype}"
 
-    # 2. Range validation
     report_lines.append("\n2. VALUE RANGE CHECKS:")
     for col, (min_val, max_val) in SCHEMA['ranges'].items():
         if col not in df.columns:
@@ -103,12 +83,10 @@ def validate_dataset(df: pd.DataFrame, report_save_path: str = None) -> dict:
             'allowed': (min_val, max_val)
         }
 
-    # 3. Missing Value & Null Policy Audit ('?' means missing)
     report_lines.append("\n3. MISSING VALUE AUDIT (Null policy: '?' means missing):")
     for col in df.columns:
         nan_count = int(df[col].isna().sum())
-        # Check for '?' or ' ?'
-        if pd.api.types.is_string_dtype(df[col]) or pd.api.types.is_categorical_dtype(df[col]) or pd.api.types.is_object_dtype(df[col]):
+        if isinstance(df[col].dtype, pd.CategoricalDtype) or pd.api.types.is_string_dtype(df[col].dtype):
             q_mask = df[col].astype(str).str.strip() == '?'
             q_count = int(q_mask.sum())
         else:
@@ -125,9 +103,9 @@ def validate_dataset(df: pd.DataFrame, report_save_path: str = None) -> dict:
             )
 
     report_lines.append("\n4. CONCLUSION:")
-    report_lines.append("  Validation executed strictly without silently dropping any rows.")
-    report_lines.append("  Detected missing values in 'workclass', 'occupation', and 'native-country'.")
-    report_lines.append("  Range bounds verified against domain constraints.")
+    range_errors = sum(item["count"] for item in violations["range_violations"].values())
+    report_lines.append(f"  Schema errors: {len(violations['type_violations'])}, range errors: {range_errors}")
+    report_lines.append("  No rows removed.")
     report_lines.append("=" * 70)
 
     report_text = "\n".join(report_lines)
