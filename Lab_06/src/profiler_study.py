@@ -1,9 +1,3 @@
-"""
-Lab 6: Tasks 2 & 3 - PyTorch Profiler Breakdown & num_workers Bottleneck Study
-Course: Machine Learning [CII5SE039CI], Group 03
-Author: Emir Shadybekov (Album: 73429)
-"""
-
 import os
 import time
 import pandas as pd
@@ -18,7 +12,6 @@ from data import get_dataloaders
 
 
 def run_profiler_epoch(lab_dir: str, results_dir: str):
-    """Task 2: Profile one full training epoch with torch.profiler (using schedule to prevent trace bloat)."""
     set_seed(42)
     device = torch.device("cpu")
     data_root = os.path.abspath(os.path.join(lab_dir, "..", "data"))
@@ -37,7 +30,6 @@ def run_profiler_epoch(lab_dir: str, results_dir: str):
     t_bwd_ms = 0.0
     t_opt_ms = 0.0
 
-    # Profile across full 1 epoch with active window of 40 batches (after 10 wait + 10 warmup)
     with profile(
         activities=[ProfilerActivity.CPU],
         schedule=schedule(wait=10, warmup=10, active=40, repeat=1),
@@ -125,13 +117,12 @@ def run_profiler_epoch(lab_dir: str, results_dir: str):
     plt.savefig(os.path.join(results_dir, "profiler_breakdown.png"), dpi=300)
     plt.close()
 
-    print("\n[Task 2] torch.profiler One-Epoch Breakdown:")
+    print("\ntorch.profiler One-Epoch Breakdown:")
     print(df_prof.to_string(index=False))
     return df_prof
 
 
 def run_num_workers_study(lab_dir: str, results_dir: str):
-    """Task 3: Vary num_workers in [0, 1, 2, 4, 8] and plot bottleneck."""
     worker_counts = [0, 1, 2, 4, 8]
     data_root = os.path.abspath(os.path.join(lab_dir, "..", "data"))
     device = torch.device("cpu")
@@ -207,6 +198,6 @@ def run_num_workers_study(lab_dir: str, results_dir: str):
     plt.savefig(os.path.join(results_dir, "workers_study.png"), dpi=300)
     plt.close()
 
-    print("\n[Task 3] num_workers Study Summary:")
+    print("\nnum_workers Study Summary:")
     print(df_workers.to_string(index=False))
     return df_workers

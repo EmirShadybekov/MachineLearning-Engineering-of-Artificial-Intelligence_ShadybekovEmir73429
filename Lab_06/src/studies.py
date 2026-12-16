@@ -1,9 +1,3 @@
-"""
-Lab 6: Tasks 4, 5, 6, 7 - Batch Size, LR Schedulers & Optimizers, Gradient Accumulation, Checkpoint Resume
-Course: Machine Learning [CII5SE039CI], Group 03
-Author: Emir Shadybekov (Album: 73429)
-"""
-
 import os
 import copy
 import time
@@ -39,7 +33,6 @@ def measure_step_tensor_memory_mb(batch_size: int) -> float:
 
 
 def run_batch_size_study(base_cfg: dict, lab_dir: str, results_dir: str):
-    """Task 4: Batch-size study [32, 64, 128, 256, 512], 5 epochs each."""
     batch_sizes = [32, 64, 128, 256, 512]
     proc = psutil.Process(os.getpid())
     rows = []
@@ -96,13 +89,12 @@ def run_batch_size_study(base_cfg: dict, lab_dir: str, results_dir: str):
     plt.savefig(os.path.join(results_dir, "batch_size_study.png"), dpi=300)
     plt.close()
 
-    print("\n[Task 4] Batch Size Study Summary:")
+    print("\nBatch Size Study Summary:")
     print(df_bs.to_string(index=False))
     return df_bs
 
 
 def run_scheduler_and_optimizer_study(base_cfg: dict, lab_dir: str, results_dir: str):
-    """Task 5: Compare StepLR, CosineAnnealingLR, ReduceLROnPlateau, and SGD+momentum vs Adam (10 epochs)."""
     experiments = [
         ("Adam_StepLR", "adam", 1e-3, "steplr"),
         ("Adam_CosineAnnealingLR", "adam", 1e-3, "cosine"),
@@ -142,7 +134,6 @@ def run_scheduler_and_optimizer_study(base_cfg: dict, lab_dir: str, results_dir:
     df_sched = pd.DataFrame(summary_rows)
     df_sched.to_csv(os.path.join(results_dir, "scheduler_optimizer_study.csv"), index=False)
 
-    # Save per-epoch curves CSV
     curve_frames = []
     for label, h in histories.items():
         hc = h.copy()
@@ -152,7 +143,6 @@ def run_scheduler_and_optimizer_study(base_cfg: dict, lab_dir: str, results_dir:
         os.path.join(results_dir, "scheduler_optimizer_curves.csv"), index=False
     )
 
-    # Plot validation accuracy & LR schedules
     fig, axes = plt.subplots(1, 3, figsize=(16, 4.5))
     for label, h in histories.items():
         axes[0].plot(h["epoch"], h["val_acc"] * 100.0, marker="o", markersize=4, label=label)
@@ -182,13 +172,12 @@ def run_scheduler_and_optimizer_study(base_cfg: dict, lab_dir: str, results_dir:
     plt.savefig(os.path.join(results_dir, "scheduler_optimizer_curves.png"), dpi=300)
     plt.close()
 
-    print("\n[Task 5] Scheduler & Optimizer Study Summary:")
+    print("\nScheduler & Optimizer Study Summary:")
     print(df_sched.to_string(index=False))
     return df_sched
 
 
 def run_gradient_accumulation_study(base_cfg: dict, lab_dir: str, results_dir: str):
-    """Task 6: Emulate batch 256 with batch 64 + grad_accum_steps=4 over 5 epochs."""
     configs = [
         ("Native_Batch_256", 256, 1),
         ("Accum_Batch_64x4", 64, 4),
@@ -247,13 +236,12 @@ def run_gradient_accumulation_study(base_cfg: dict, lab_dir: str, results_dir: s
     plt.savefig(os.path.join(results_dir, "grad_accumulation.png"), dpi=300)
     plt.close()
 
-    print("\n[Task 6] Gradient Accumulation Summary:")
+    print("\nGradient Accumulation Summary:")
     print(df_accum.to_string(index=False))
     return df_accum
 
 
 def run_checkpoint_resume_study(base_cfg: dict, lab_dir: str, results_dir: str):
-    """Task 7: Interrupt at epoch 3, resume from checkpoint to epoch 6, compare vs uninterrupted 1..6."""
     print("\n--- Checkpoint Resume Study: Uninterrupted Baseline (Epochs 1..6) ---")
     cfg_full = copy.deepcopy(base_cfg)
     cfg_full["experiment"]["run_name"] = "uninterrupted_6ep"
@@ -310,6 +298,6 @@ def run_checkpoint_resume_study(base_cfg: dict, lab_dir: str, results_dir: str):
     plt.savefig(os.path.join(results_dir, "checkpoint_resume.png"), dpi=300)
     plt.close()
 
-    print("\n[Task 7] Checkpoint Resume Comparison:")
+    print("\nCheckpoint Resume Comparison:")
     print(df_compare.to_string(index=False))
     return df_compare

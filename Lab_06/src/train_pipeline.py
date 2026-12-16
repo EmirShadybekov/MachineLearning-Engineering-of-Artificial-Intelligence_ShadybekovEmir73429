@@ -1,9 +1,3 @@
-"""
-Lab 6: Task 1 - Reproducible YAML-Driven Training Pipeline with MLflow Logging & Checkpointing
-Course: Machine Learning [CII5SE039CI], Group 03
-Author: Emir Shadybekov (Album: 73429)
-"""
-
 import os
 os.environ["MLFLOW_DISABLE_AGENT_HINT"] = "1"
 
@@ -141,7 +135,6 @@ def run_training_from_config(
     best_ckpt_path = os.path.join(ckpt_dir, f"{cfg['experiment']['run_name']}_best.pt")
     last_ckpt_path = os.path.join(ckpt_dir, f"{cfg['experiment']['run_name']}_last.pt")
 
-    mlflow_ctx = None
     if use_mlflow:
         tracking_db = os.path.join(lab_dir, cfg["experiment"]["tracking_uri"])
         os.makedirs(os.path.dirname(tracking_db), exist_ok=True)
@@ -152,7 +145,7 @@ def run_training_from_config(
         if mlflow.get_experiment_by_name(exp_name) is None:
             mlflow.create_experiment(exp_name, artifact_location=f"file:///{artifacts_dir.replace(os.sep, '/')}")
         mlflow.set_experiment(exp_name)
-        mlflow_ctx = mlflow.start_run(run_name=cfg["experiment"]["run_name"])
+        mlflow.start_run(run_name=cfg["experiment"]["run_name"])
         mlflow.log_params({
             "seed": seed,
             "model": cfg["model"]["name"],
@@ -184,7 +177,10 @@ def run_training_from_config(
                 x, y = x.to(device), y.to(device)
                 logits = model(x)
                 loss = criterion(logits, y)
-                (loss / accum_steps).backward()
+                # The last group can contain fewer than four batches.
+                group_start = (step_idx // accum_steps) * accum_steps * batch_size
+                group_size = min(accum_steps * batch_size, len(train_loader.dataset) - group_start)
+                (loss * (len(y) / group_size)).backward()
 
                 if (step_idx + 1) % accum_steps == 0 or (step_idx + 1) == len(train_loader):
                     optimizer.step()
@@ -286,7 +282,6 @@ def main():
 
     res = run_training_from_config(cfg, lab_dir=lab_dir, use_mlflow=True, config_source_path=cfg_path)
     print(f"Final Test Accuracy: {res['test_acc']*100:.2f}% | Best Checkpoint: {res['best_ckpt_path']}")
-
 
 if __name__ == "__main__":
     main()

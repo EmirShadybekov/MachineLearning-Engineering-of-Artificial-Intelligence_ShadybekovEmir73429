@@ -1,9 +1,3 @@
-"""
-Lab 6: Fashion-MNIST DataLoader Module
-Course: Machine Learning [CII5SE039CI], Group 03
-Author: Emir Shadybekov (Album: 73429)
-"""
-
 import os
 import torch
 from torch.utils.data import DataLoader, TensorDataset, random_split
@@ -18,12 +12,6 @@ def get_dataloaders(
     seed: int = 42,
     preloaded: bool = True,
 ):
-    """
-    Return deterministic train, val, and test DataLoaders for Fashion-MNIST.
-    When preloaded=True, pre-normalizes tensors identically to ToTensor()+Normalize(0.2860, 0.3530)
-    to eliminate redundant per-sample PIL conversion overhead during optimization studies.
-    When preloaded=False, uses live torchvision transforms for DataLoader/worker profiling.
-    """
     if root_data_dir is None:
         curr_dir = os.path.dirname(os.path.abspath(__file__))
         root_data_dir = os.path.abspath(os.path.join(curr_dir, "..", "..", "data"))

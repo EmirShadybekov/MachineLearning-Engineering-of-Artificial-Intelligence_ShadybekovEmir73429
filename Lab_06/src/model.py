@@ -1,9 +1,3 @@
-"""
-Lab 6: Best Model Architecture from Lab 3 (FashionCNN) and Reproducibility Utilities
-Course: Machine Learning [CII5SE039CI], Group 03
-Author: Emir Shadybekov (Album: 73429)
-"""
-
 import random
 import numpy as np
 import torch
@@ -20,12 +14,6 @@ def set_seed(seed: int = 42):
 
 
 class FashionCNN(nn.Module):
-    """
-    Best-performing architecture from Lab 3 (89.69% accuracy, 20,490 parameters):
-    Conv2d(1, 16, 3, padding=1) -> ReLU -> MaxPool2d(2) ->
-    Conv2d(16, 32, 3, padding=1) -> ReLU -> MaxPool2d(2) ->
-    Flatten -> Linear(32 * 7 * 7, 10)
-    """
     def __init__(self, num_classes: int = 10):
         super().__init__()
         self.features = nn.Sequential(
