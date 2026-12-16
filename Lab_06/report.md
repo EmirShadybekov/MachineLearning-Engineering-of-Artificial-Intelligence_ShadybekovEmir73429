@@ -123,7 +123,7 @@ Persisting model weights, Adam momentum moments, `CosineAnnealingLR` state, and 
 ---
 
 ### 3.7 Task 8: Individual Project Proposal
-The approved one-page Individual Project Proposal is documented in [`Lab_06/project_proposal.md`](./project_proposal.md) for **Emir Shadybekov (ID: 73429)**, targeting edge-ready Fashion-MNIST deployment under $\le 50\text{ ms}$ latency and $\le 5\text{ MB}$ artifact size constraints.
+The [one-page Individual Project Proposal](project_proposal.pdf) is documented in [`Lab_06/project_proposal.md`](./project_proposal.md) for **Emir Shadybekov (ID: 73429)**, targeting edge-ready Fashion-MNIST deployment under $\le 50\text{ ms}$ latency and $\le 5\text{ MB}$ artifact size constraints.
 
 ---
 
@@ -135,5 +135,5 @@ The approved one-page Individual Project Proposal is documented in [`Lab_06/proj
 2. **Hardware Cache Residency and Optimizer Geometry Govern Effective Batch Scaling:**  
    Increasing batch size does not scale linearly on CPUs: throughput peaked at batch 128 ($3,746.3\text{ samples/s}$) and dropped once per-step tensor allocations exceeded cache capacity at batch 512 ($494.25\text{ MB}$), while gradient accumulation ($64 \times 4$) reproduced batch-256 convergence ($88.81\%$ vs. $88.83\%$) with $4\times$ lower activation footprint. Under a fixed 10-epoch budget, well-tuned `SGD + momentum (0.9)` paired with cosine annealing outperformed `Adam` both in wall-clock epoch speed ($9.09\text{ s}$ vs. $10.66\text{–}15.23\text{ s}$) and test accuracy ($91.05\%$ vs. $90.27\text{–}90.53\%$).
 
-3. **Full State Serialization Enables Bitwise-Exact Fault Tolerance:**  
-   Saving model parameters alone breaks learning-rate decay trajectories and resets optimizer momentum buffers upon restart. By persisting optimizer moment estimates, scheduler state dictionaries, and the RNG generator state alongside the weights, an interrupted job resumed at Epoch 3 tracks an uninterrupted 6-epoch run with exact `0.00000` loss divergence, which is essential for spot-instance and preemptible cluster training.
+3. **Resume accuracy at recorded precision:**  
+   Saving model parameters alone breaks learning-rate decay trajectories and resets optimizer momentum buffers upon restart. By persisting optimizer moment estimates, scheduler state dictionaries, and the RNG generator state alongside the weights, an interrupted job resumed at Epoch 3 tracks an uninterrupted 6-epoch run with zero loss difference at the reported precision, which is essential for spot-instance and preemptible cluster training.

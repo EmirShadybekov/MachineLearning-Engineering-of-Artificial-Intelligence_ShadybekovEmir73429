@@ -22,3 +22,7 @@ The [normal suite](results/pytest_passing.txt) passed 11 tests. Accuracy on the 
 The service records timestamp, input hash, prediction, confidence, latency and input statistics for successful predictions. The simulation uses a separate log. Compared with 5,000 training images, 250 clean requests produced KS p=0.866 and PSI=0.027. A +1.25 shift in a separate 250-image window raised PSI to 8.283 and triggered the [alert](results/drift_alert.log). Monitor for three consecutive alert days or a labeled accuracy drop above five percentage points. The [policy](retraining_policy.md) covers normalization skew and delayed ground truth. Retraining remains a policy decision.
 
 ![Drift](results/drift_detection.png)
+
+## GitHub Actions evidence
+
+[Passing push run](https://github.com/EmirShadybekov/MachineLearning-Engineering-of-Artificial-Intelligence_ShadybekovEmir73429/actions/runs/49845422369) and [deliberate failure](https://github.com/EmirShadybekov/MachineLearning-Engineering-of-Artificial-Intelligence_ShadybekovEmir73429/actions/runs/49845449110) used the same commit. Only the accuracy gate failed in the second run, with 93.20% against the temporary 99.90% threshold.
