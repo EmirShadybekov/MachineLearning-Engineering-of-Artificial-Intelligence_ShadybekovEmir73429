@@ -1,0 +1,28 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- <HOME>\AppData\Local\Programs\Python\Python313\python.exe
+cachedir: .pytest_cache
+rootdir: .
+plugins: anyio-4.16.0, locust-2.48.0, platformdirs-4.14.5
+collecting ... collected 11 items
+
+Lab_10/tests/test_api.py::test_health_endpoint PASSED                    [  9%]
+Lab_10/tests/test_api.py::test_predict_valid_request_and_logging PASSED  [ 18%]
+Lab_10/tests/test_api.py::test_predict_invalid_shape_returns_400 PASSED  [ 27%]
+Lab_10/tests/test_api.py::test_predict_out_of_range_returns_400 PASSED   [ 36%]
+Lab_10/tests/test_api.py::test_predict_malformed_json_returns_400 PASSED [ 45%]
+Lab_10/tests/test_preprocessing.py::test_valid_normalized_input PASSED   [ 54%]
+Lab_10/tests/test_preprocessing.py::test_invalid_shape_raises PASSED     [ 63%]
+Lab_10/tests/test_preprocessing.py::test_nan_inf_raises PASSED           [ 72%]
+Lab_10/tests/test_preprocessing.py::test_unnormalized_range_raises PASSED [ 81%]
+Lab_10/tests/test_preprocessing.py::test_softmax_sums_to_one PASSED      [ 90%]
+Lab_10/tests/test_regression.py::test_fixed_1000_regression_gate PASSED  [100%]
+
+============================== warnings summary ===============================
+..\..\..\..\..\..\AppData\Local\Programs\Python\Python313\Lib\site-packages\fastapi\testclient.py:1
+  <HOME>\AppData\Local\Programs\Python\Python313\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 11 passed, 1 warning in 0.71s ========================
+
+

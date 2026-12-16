@@ -1,0 +1,3 @@
+[MONITORING CHECK] Window=Clean | KS_stat=0.0382, p=8.6589e-01, PSI=0.0270 -> ALERT=False
+[MONITORING ALERT] Window=Drifted (+1.25 std) | KS_stat=0.9456, p=7.3864e-280, PSI=8.2831 -> ALERT=True
+ACTION: Log anomaly day count (1/3 consecutive days toward retraining policy trigger).

@@ -1,0 +1,7 @@
+Workload,Size / Dim,Median Time (ms),Arithmetic Intensity (FLOP/Byte),Achieved GFLOP/s,Achieved Bandwidth (GB/s),Classification
+"Element-wise Add (N=16,777,216)",16777216,11.273,0.0833,1.49,17.86,Memory-Bound
+MatMul (128x128),128,0.032,21.33,132.31,6.2,Compute-Bound
+MatMul (256x256),256,0.149,42.67,225.58,5.29,Compute-Bound
+MatMul (512x512),512,1.206,85.33,222.6,2.61,Compute-Bound
+MatMul (1024x1024),1024,9.042,170.67,237.49,1.39,Compute-Bound
+MatMul (2048x2048),2048,212.46,341.33,80.86,0.24,Compute-Bound

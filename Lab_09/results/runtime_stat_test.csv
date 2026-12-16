@@ -1,0 +1,2 @@
+mean_diff_ms,pooled_std_ms,cohens_d,welch_t_stat,welch_p_value,exceeds_run_to_run_variation
+1.4151,0.1719,8.23,58.23,1.593523246258522e-79,True

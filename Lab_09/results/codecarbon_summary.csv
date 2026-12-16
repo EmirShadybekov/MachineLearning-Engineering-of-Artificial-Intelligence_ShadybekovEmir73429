@@ -1,0 +1,3 @@
+Workload,Duration (s),Estimated CPU Power (W),Energy Consumed (kWh),Energy Consumed (Wh),Carbon Emissions (kg CO2eq)
+"Training Run (1 Epoch, 55k samples)",21.83,14.63,1.768816e-04,0.1769,1.041125e-04
+Inference Run (3x 10k = 30k samples),12.8,7.61,8.688796e-05,0.0869,5.114225e-05

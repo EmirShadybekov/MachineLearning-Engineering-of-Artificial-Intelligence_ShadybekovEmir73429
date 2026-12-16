@@ -1,0 +1,58 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- <HOME>\AppData\Local\Programs\Python\Python313\python.exe
+cachedir: .pytest_cache
+rootdir: .
+plugins: anyio-4.16.0, locust-2.48.0, platformdirs-4.14.5
+collecting ... collected 11 items
+
+Lab_10/tests/test_api.py::test_health_endpoint PASSED                    [  9%]
+Lab_10/tests/test_api.py::test_predict_valid_request_and_logging PASSED  [ 18%]
+Lab_10/tests/test_api.py::test_predict_invalid_shape_returns_400 PASSED  [ 27%]
+Lab_10/tests/test_api.py::test_predict_out_of_range_returns_400 PASSED   [ 36%]
+Lab_10/tests/test_api.py::test_predict_malformed_json_returns_400 PASSED [ 45%]
+Lab_10/tests/test_preprocessing.py::test_valid_normalized_input PASSED   [ 54%]
+Lab_10/tests/test_preprocessing.py::test_invalid_shape_raises PASSED     [ 63%]
+Lab_10/tests/test_preprocessing.py::test_nan_inf_raises PASSED           [ 72%]
+Lab_10/tests/test_preprocessing.py::test_unnormalized_range_raises PASSED [ 81%]
+Lab_10/tests/test_preprocessing.py::test_softmax_sums_to_one PASSED      [ 90%]
+Lab_10/tests/test_regression.py::test_fixed_1000_regression_gate FAILED  [100%]
+
+================================== FAILURES ===================================
+_______________________ test_fixed_1000_regression_gate _______________________
+
+    def test_fixed_1000_regression_gate():
+        metrics_path = os.path.join(REPO_ROOT, "project", "metrics.json")
+        with open(metrics_path, "r", encoding="utf-8") as f:
+            metrics = json.load(f)
+    
+        lab8_acc = float(metrics["deployed_candidate"]["onnx_test_accuracy_pct"]) / 100.0
+        threshold = float(os.environ.get("REGRESSION_ACC_THRESHOLD", lab8_acc - 0.02))
+    
+        model_path = os.path.join(REPO_ROOT, "project", "models", "teacher_oversized.onnx")
+        sess = ort.InferenceSession(model_path, providers=["CPUExecutionProvider"])
+        in_name = sess.get_inputs()[0].name
+    
+        x_1000, y_1000 = _load_test_1000()
+        logits = sess.run(None, {in_name: x_1000})[0]
+        preds = np.argmax(logits, axis=1)
+        acc = float(np.mean(preds == y_1000))
+    
+>       assert acc >= threshold, (
+            f"Regression gate FAILED: accuracy {acc:.4f} < required threshold {threshold:.4f} "
+            f"(Lab 8 baseline {lab8_acc:.4f} - 0.02)"
+        )
+E       AssertionError: Regression gate FAILED: accuracy 0.9320 < required threshold 0.9990 (Lab 8 baseline 0.9286 - 0.02)
+E       assert 0.932 >= 0.999
+
+Lab_10\tests\test_regression.py:73: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\..\AppData\Local\Programs\Python\Python313\Lib\site-packages\fastapi\testclient.py:1
+  <HOME>\AppData\Local\Programs\Python\Python313\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED Lab_10/tests/test_regression.py::test_fixed_1000_regression_gate - Ass...
+=================== 1 failed, 10 passed, 1 warning in 2.17s ===================
+
+

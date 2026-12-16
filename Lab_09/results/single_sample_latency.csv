@@ -1,0 +1,2 @@
+Cold Run #1 (ms),Warmup Mean (ms),Warm Mean (ms),Warm Std (ms),p50 (ms),p95 (ms),p99 (ms),Throughput (samples/s)
+0.9919,0.2912,0.2116,0.0188,0.209,0.2506,0.2629,4785.8
