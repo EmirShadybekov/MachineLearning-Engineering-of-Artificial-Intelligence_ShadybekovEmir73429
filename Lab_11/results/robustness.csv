@@ -1,0 +1,11 @@
+model,condition,level,accuracy
+Original,FGSM,0.0,0.9286
+Original,FGSM,0.01,0.8251
+Original,FGSM,0.02,0.6977
+Original,FGSM,0.05,0.4086
+Original,FGSM,0.1,0.1459
+Defended,FGSM,0.0,0.9137
+Defended,FGSM,0.01,0.8517
+Defended,FGSM,0.02,0.7827
+Defended,FGSM,0.05,0.5735
+Defended,FGSM,0.1,0.2552

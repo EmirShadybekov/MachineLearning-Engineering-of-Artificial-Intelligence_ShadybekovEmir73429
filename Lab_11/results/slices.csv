@@ -1,0 +1,241 @@
+model,condition,level,class,count,errors
+Original,Noise,0.0,T-shirt,1000,116
+Original,Noise,0.0,Trouser,1000,16
+Original,Noise,0.0,Pullover,1000,127
+Original,Noise,0.0,Dress,1000,62
+Original,Noise,0.0,Coat,1000,86
+Original,Noise,0.0,Sandal,1000,14
+Original,Noise,0.0,Shirt,1000,223
+Original,Noise,0.0,Sneaker,1000,20
+Original,Noise,0.0,Bag,1000,13
+Original,Noise,0.0,Ankle boot,1000,37
+Original,Noise,0.05,T-shirt,1000,187
+Original,Noise,0.05,Trouser,1000,19
+Original,Noise,0.05,Pullover,1000,329
+Original,Noise,0.05,Dress,1000,71
+Original,Noise,0.05,Coat,1000,86
+Original,Noise,0.05,Sandal,1000,13
+Original,Noise,0.05,Shirt,1000,182
+Original,Noise,0.05,Sneaker,1000,29
+Original,Noise,0.05,Bag,1000,15
+Original,Noise,0.05,Ankle boot,1000,34
+Original,Noise,0.1,T-shirt,1000,340
+Original,Noise,0.1,Trouser,1000,22
+Original,Noise,0.1,Pullover,1000,636
+Original,Noise,0.1,Dress,1000,84
+Original,Noise,0.1,Coat,1000,131
+Original,Noise,0.1,Sandal,1000,14
+Original,Noise,0.1,Shirt,1000,131
+Original,Noise,0.1,Sneaker,1000,54
+Original,Noise,0.1,Bag,1000,17
+Original,Noise,0.1,Ankle boot,1000,37
+Original,Noise,0.2,T-shirt,1000,661
+Original,Noise,0.2,Trouser,1000,51
+Original,Noise,0.2,Pullover,1000,916
+Original,Noise,0.2,Dress,1000,151
+Original,Noise,0.2,Coat,1000,407
+Original,Noise,0.2,Sandal,1000,59
+Original,Noise,0.2,Shirt,1000,99
+Original,Noise,0.2,Sneaker,1000,377
+Original,Noise,0.2,Bag,1000,23
+Original,Noise,0.2,Ankle boot,1000,128
+Original,Blur,0.0,T-shirt,1000,116
+Original,Blur,0.0,Trouser,1000,16
+Original,Blur,0.0,Pullover,1000,127
+Original,Blur,0.0,Dress,1000,62
+Original,Blur,0.0,Coat,1000,86
+Original,Blur,0.0,Sandal,1000,14
+Original,Blur,0.0,Shirt,1000,223
+Original,Blur,0.0,Sneaker,1000,20
+Original,Blur,0.0,Bag,1000,13
+Original,Blur,0.0,Ankle boot,1000,37
+Original,Blur,1.0,T-shirt,1000,87
+Original,Blur,1.0,Trouser,1000,34
+Original,Blur,1.0,Pullover,1000,90
+Original,Blur,1.0,Dress,1000,128
+Original,Blur,1.0,Coat,1000,295
+Original,Blur,1.0,Sandal,1000,152
+Original,Blur,1.0,Shirt,1000,683
+Original,Blur,1.0,Sneaker,1000,24
+Original,Blur,1.0,Bag,1000,33
+Original,Blur,1.0,Ankle boot,1000,27
+Original,Blur,2.0,T-shirt,1000,153
+Original,Blur,2.0,Trouser,1000,598
+Original,Blur,2.0,Pullover,1000,161
+Original,Blur,2.0,Dress,1000,226
+Original,Blur,2.0,Coat,1000,809
+Original,Blur,2.0,Sandal,1000,654
+Original,Blur,2.0,Shirt,1000,935
+Original,Blur,2.0,Sneaker,1000,41
+Original,Blur,2.0,Bag,1000,78
+Original,Blur,2.0,Ankle boot,1000,29
+Original,Brightness,0.5,T-shirt,1000,133
+Original,Brightness,0.5,Trouser,1000,37
+Original,Brightness,0.5,Pullover,1000,66
+Original,Brightness,0.5,Dress,1000,62
+Original,Brightness,0.5,Coat,1000,639
+Original,Brightness,0.5,Sandal,1000,42
+Original,Brightness,0.5,Shirt,1000,275
+Original,Brightness,0.5,Sneaker,1000,14
+Original,Brightness,0.5,Bag,1000,22
+Original,Brightness,0.5,Ankle boot,1000,43
+Original,Brightness,0.75,T-shirt,1000,113
+Original,Brightness,0.75,Trouser,1000,20
+Original,Brightness,0.75,Pullover,1000,79
+Original,Brightness,0.75,Dress,1000,53
+Original,Brightness,0.75,Coat,1000,238
+Original,Brightness,0.75,Sandal,1000,22
+Original,Brightness,0.75,Shirt,1000,255
+Original,Brightness,0.75,Sneaker,1000,19
+Original,Brightness,0.75,Bag,1000,16
+Original,Brightness,0.75,Ankle boot,1000,34
+Original,Brightness,1.0,T-shirt,1000,116
+Original,Brightness,1.0,Trouser,1000,16
+Original,Brightness,1.0,Pullover,1000,127
+Original,Brightness,1.0,Dress,1000,62
+Original,Brightness,1.0,Coat,1000,86
+Original,Brightness,1.0,Sandal,1000,14
+Original,Brightness,1.0,Shirt,1000,223
+Original,Brightness,1.0,Sneaker,1000,20
+Original,Brightness,1.0,Bag,1000,13
+Original,Brightness,1.0,Ankle boot,1000,37
+Original,Brightness,1.25,T-shirt,1000,128
+Original,Brightness,1.25,Trouser,1000,15
+Original,Brightness,1.25,Pullover,1000,161
+Original,Brightness,1.25,Dress,1000,70
+Original,Brightness,1.25,Coat,1000,93
+Original,Brightness,1.25,Sandal,1000,12
+Original,Brightness,1.25,Shirt,1000,230
+Original,Brightness,1.25,Sneaker,1000,19
+Original,Brightness,1.25,Bag,1000,14
+Original,Brightness,1.25,Ankle boot,1000,38
+Original,Brightness,1.5,T-shirt,1000,142
+Original,Brightness,1.5,Trouser,1000,18
+Original,Brightness,1.5,Pullover,1000,208
+Original,Brightness,1.5,Dress,1000,74
+Original,Brightness,1.5,Coat,1000,109
+Original,Brightness,1.5,Sandal,1000,11
+Original,Brightness,1.5,Shirt,1000,230
+Original,Brightness,1.5,Sneaker,1000,21
+Original,Brightness,1.5,Bag,1000,11
+Original,Brightness,1.5,Ankle boot,1000,34
+Hardened,Noise,0.0,T-shirt,1000,127
+Hardened,Noise,0.0,Trouser,1000,26
+Hardened,Noise,0.0,Pullover,1000,104
+Hardened,Noise,0.0,Dress,1000,51
+Hardened,Noise,0.0,Coat,1000,132
+Hardened,Noise,0.0,Sandal,1000,9
+Hardened,Noise,0.0,Shirt,1000,244
+Hardened,Noise,0.0,Sneaker,1000,21
+Hardened,Noise,0.0,Bag,1000,17
+Hardened,Noise,0.0,Ankle boot,1000,43
+Hardened,Noise,0.05,T-shirt,1000,185
+Hardened,Noise,0.05,Trouser,1000,25
+Hardened,Noise,0.05,Pullover,1000,245
+Hardened,Noise,0.05,Dress,1000,54
+Hardened,Noise,0.05,Coat,1000,109
+Hardened,Noise,0.05,Sandal,1000,8
+Hardened,Noise,0.05,Shirt,1000,207
+Hardened,Noise,0.05,Sneaker,1000,27
+Hardened,Noise,0.05,Bag,1000,19
+Hardened,Noise,0.05,Ankle boot,1000,44
+Hardened,Noise,0.1,T-shirt,1000,308
+Hardened,Noise,0.1,Trouser,1000,34
+Hardened,Noise,0.1,Pullover,1000,483
+Hardened,Noise,0.1,Dress,1000,68
+Hardened,Noise,0.1,Coat,1000,150
+Hardened,Noise,0.1,Sandal,1000,11
+Hardened,Noise,0.1,Shirt,1000,158
+Hardened,Noise,0.1,Sneaker,1000,49
+Hardened,Noise,0.1,Bag,1000,18
+Hardened,Noise,0.1,Ankle boot,1000,48
+Hardened,Noise,0.2,T-shirt,1000,590
+Hardened,Noise,0.2,Trouser,1000,93
+Hardened,Noise,0.2,Pullover,1000,828
+Hardened,Noise,0.2,Dress,1000,127
+Hardened,Noise,0.2,Coat,1000,419
+Hardened,Noise,0.2,Sandal,1000,41
+Hardened,Noise,0.2,Shirt,1000,119
+Hardened,Noise,0.2,Sneaker,1000,226
+Hardened,Noise,0.2,Bag,1000,16
+Hardened,Noise,0.2,Ankle boot,1000,90
+Hardened,Blur,0.0,T-shirt,1000,127
+Hardened,Blur,0.0,Trouser,1000,26
+Hardened,Blur,0.0,Pullover,1000,104
+Hardened,Blur,0.0,Dress,1000,51
+Hardened,Blur,0.0,Coat,1000,132
+Hardened,Blur,0.0,Sandal,1000,9
+Hardened,Blur,0.0,Shirt,1000,244
+Hardened,Blur,0.0,Sneaker,1000,21
+Hardened,Blur,0.0,Bag,1000,17
+Hardened,Blur,0.0,Ankle boot,1000,43
+Hardened,Blur,1.0,T-shirt,1000,134
+Hardened,Blur,1.0,Trouser,1000,27
+Hardened,Blur,1.0,Pullover,1000,147
+Hardened,Blur,1.0,Dress,1000,89
+Hardened,Blur,1.0,Coat,1000,203
+Hardened,Blur,1.0,Sandal,1000,20
+Hardened,Blur,1.0,Shirt,1000,403
+Hardened,Blur,1.0,Sneaker,1000,39
+Hardened,Blur,1.0,Bag,1000,32
+Hardened,Blur,1.0,Ankle boot,1000,39
+Hardened,Blur,2.0,T-shirt,1000,228
+Hardened,Blur,2.0,Trouser,1000,88
+Hardened,Blur,2.0,Pullover,1000,241
+Hardened,Blur,2.0,Dress,1000,102
+Hardened,Blur,2.0,Coat,1000,357
+Hardened,Blur,2.0,Sandal,1000,65
+Hardened,Blur,2.0,Shirt,1000,498
+Hardened,Blur,2.0,Sneaker,1000,49
+Hardened,Blur,2.0,Bag,1000,38
+Hardened,Blur,2.0,Ankle boot,1000,58
+Hardened,Brightness,0.5,T-shirt,1000,194
+Hardened,Brightness,0.5,Trouser,1000,28
+Hardened,Brightness,0.5,Pullover,1000,83
+Hardened,Brightness,0.5,Dress,1000,55
+Hardened,Brightness,0.5,Coat,1000,462
+Hardened,Brightness,0.5,Sandal,1000,9
+Hardened,Brightness,0.5,Shirt,1000,252
+Hardened,Brightness,0.5,Sneaker,1000,31
+Hardened,Brightness,0.5,Bag,1000,45
+Hardened,Brightness,0.5,Ankle boot,1000,81
+Hardened,Brightness,0.75,T-shirt,1000,139
+Hardened,Brightness,0.75,Trouser,1000,23
+Hardened,Brightness,0.75,Pullover,1000,79
+Hardened,Brightness,0.75,Dress,1000,48
+Hardened,Brightness,0.75,Coat,1000,230
+Hardened,Brightness,0.75,Sandal,1000,8
+Hardened,Brightness,0.75,Shirt,1000,254
+Hardened,Brightness,0.75,Sneaker,1000,22
+Hardened,Brightness,0.75,Bag,1000,23
+Hardened,Brightness,0.75,Ankle boot,1000,50
+Hardened,Brightness,1.0,T-shirt,1000,127
+Hardened,Brightness,1.0,Trouser,1000,26
+Hardened,Brightness,1.0,Pullover,1000,104
+Hardened,Brightness,1.0,Dress,1000,51
+Hardened,Brightness,1.0,Coat,1000,132
+Hardened,Brightness,1.0,Sandal,1000,9
+Hardened,Brightness,1.0,Shirt,1000,244
+Hardened,Brightness,1.0,Sneaker,1000,21
+Hardened,Brightness,1.0,Bag,1000,17
+Hardened,Brightness,1.0,Ankle boot,1000,43
+Hardened,Brightness,1.25,T-shirt,1000,122
+Hardened,Brightness,1.25,Trouser,1000,22
+Hardened,Brightness,1.25,Pullover,1000,126
+Hardened,Brightness,1.25,Dress,1000,59
+Hardened,Brightness,1.25,Coat,1000,163
+Hardened,Brightness,1.25,Sandal,1000,11
+Hardened,Brightness,1.25,Shirt,1000,246
+Hardened,Brightness,1.25,Sneaker,1000,24
+Hardened,Brightness,1.25,Bag,1000,16
+Hardened,Brightness,1.25,Ankle boot,1000,39
+Hardened,Brightness,1.5,T-shirt,1000,127
+Hardened,Brightness,1.5,Trouser,1000,23
+Hardened,Brightness,1.5,Pullover,1000,146
+Hardened,Brightness,1.5,Dress,1000,72
+Hardened,Brightness,1.5,Coat,1000,202
+Hardened,Brightness,1.5,Sandal,1000,11
+Hardened,Brightness,1.5,Shirt,1000,244
+Hardened,Brightness,1.5,Sneaker,1000,20
+Hardened,Brightness,1.5,Bag,1000,14
+Hardened,Brightness,1.5,Ankle boot,1000,43

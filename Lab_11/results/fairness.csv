@@ -1,0 +1,5 @@
+model,attribute,accuracy,dp_gap,eo_gap
+Baseline,sex,0.857231,0.164182,0.066073
+Baseline,race,0.857231,0.168299,0.264904
+Balanced,sex,0.809937,0.297679,0.197153
+Balanced,race,0.809937,0.212937,0.190476

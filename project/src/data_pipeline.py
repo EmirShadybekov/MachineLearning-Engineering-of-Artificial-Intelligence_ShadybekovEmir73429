@@ -1,9 +1,3 @@
-"""
-Individual Project Data Pipeline Module (integrating Lab 4 leakage-free principles & Fashion-MNIST loader)
-Course: Machine Learning [CII5SE039CI], Group 03
-Author: Emir Shadybekov (Album: 73429)
-"""
-
 import os
 import sys
 import hashlib
@@ -18,7 +12,6 @@ try:
     from pipeline import LeakageFreePreprocessor  # noqa: F401
 except ImportError:
     LeakageFreePreprocessor = None
-
 
 FASHION_MEAN = 0.2860
 FASHION_STD = 0.3530

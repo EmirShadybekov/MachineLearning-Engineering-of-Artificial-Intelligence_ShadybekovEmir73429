@@ -17,8 +17,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.11.8"
       - run: python -m pip install pytest fastapi httpx onnxruntime numpy scipy pydantic
       - if: inputs.demonstrate_failure
         run: echo "REGRESSION_ACC_THRESHOLD=0.999" >> "$GITHUB_ENV"
-      - run: python -m pytest Lab_10/tests -v
+      - run: python -m pytest Lab_10/tests Lab_11/test_results.py -v
