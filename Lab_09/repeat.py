@@ -1,4 +1,3 @@
-"""Repeat the paired benchmark with alternating order to expose run variation."""
 from pathlib import Path
 import sys
 import time
@@ -10,7 +9,6 @@ import onnxruntime as ort
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root / "Lab_07/src"))
 from models import OversizedFashionCNN
-
 
 @torch.inference_mode()
 def main():
@@ -42,7 +40,6 @@ def main():
     samples = pd.DataFrame(rows)
     samples.to_csv(root / "Lab_09/results/paired_medians_ms.csv", index=False)
     print(samples.describe())
-
 
 if __name__ == "__main__":
     main()

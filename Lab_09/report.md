@@ -1,4 +1,4 @@
-# Lab 9 — CPU performance and energy
+# Lab 9. CPU performance and energy
 
 [Protocol](benchmark_protocol.md) · [Raw tables and plots](results/)
 

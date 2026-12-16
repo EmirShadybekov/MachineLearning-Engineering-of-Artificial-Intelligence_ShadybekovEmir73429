@@ -1,9 +1,3 @@
-"""
-Lab 9: Tasks 5 & 6 - Roofline Analysis (MatMul vs Element-Wise Add) & CodeCarbon Energy/CO2 Estimates
-Course: Machine Learning [CII5SE039CI], Group 03
-Author: Emir Shadybekov (Album: 73429)
-"""
-
 import os
 import time
 import numpy as np
@@ -16,25 +10,15 @@ from codecarbon import OfflineEmissionsTracker as EmissionsTracker
 
 
 def run_roofline_experiment(results_dir: str):
-    """
-    Task 5:
-    - Time MatMul sizes [128, 256, 512, 1024, 2048], compute FLOP/s = 2*n^3 / time.
-      Arithmetic Intensity AI = (2*n^3) / (3 * 4 * n^2) = n / 6 FLOP/byte.
-    - Time element-wise add on large vector N = 16,777,216 float32 (192 MB total DRAM traffic),
-      compute achieved memory bandwidth = 3*4*N / time, AI = N / (3*4*N) = 1/12 = 0.0833 FLOP/byte.
-    - Compare against host Intel Core i5-13420H + Dual-Channel DDR4-3200 peaks.
-    """
     torch.set_num_threads(4)
     torch.manual_seed(42)
 
-    # Intel Core i5-13420H (4P + 4E, AVX2 FMA) + Dual-channel DDR4-3200 specs
     published_bw_gb_s = 51.2     # 2 channels * 8 bytes * 3.2 GT/s
     estimated_peak_gflops = 4 * 4.6 * 32  # optimistic four P-core AVX2 ceiling at max turbo
     ridge_point = estimated_peak_gflops / published_bw_gb_s  # FLOP/byte
 
     records = []
 
-    # 1. Element-wise Add (memory-bound workload)
     N = 16_777_216  # 64 MB per tensor -> 192 MB > 12 MB L3 cache
     a = torch.randn(N, dtype=torch.float32)
     b = torch.randn(N, dtype=torch.float32)
@@ -61,7 +45,6 @@ def run_roofline_experiment(results_dir: str):
         "Classification": "Memory-Bound",
     })
 
-    # 2. Matrix Multiplications [128, 256, 512, 1024, 2048]
     for n in [128, 256, 512, 1024, 2048]:
         m1 = torch.randn(n, n, dtype=torch.float32)
         m2 = torch.randn(n, n, dtype=torch.float32)
@@ -92,7 +75,6 @@ def run_roofline_experiment(results_dir: str):
     df_roof = pd.DataFrame(records)
     df_roof.to_csv(os.path.join(results_dir, "roofline.csv"), index=False)
 
-    # Plot Roofline diagram
     fig, ax = plt.subplots(figsize=(9, 5.5))
     ai_grid = np.logspace(-1.5, 3.0, 400)
     roof = np.minimum(estimated_peak_gflops, ai_grid * published_bw_gb_s)
@@ -118,17 +100,15 @@ def run_roofline_experiment(results_dir: str):
     plt.savefig(os.path.join(results_dir, "roofline.png"), dpi=300)
     plt.close()
 
-    print("\n[Task 5] Roofline Experiment Summary:")
+    print("\nRoofline Experiment Summary:")
     print(df_roof.to_string(index=False))
     return df_roof
 
 
 def run_codecarbon_study(model_train, model_infer, train_loader, test_loader, results_dir: str):
-    """Task 6: Estimate energy (kWh) and carbon (kg CO2eq) of 1 training run and 1 inference run with CodeCarbon."""
     torch.set_num_threads(4)
     records = []
 
-    # 1. Training run (1 epoch of FashionCNN)
     cc_dir = os.path.join(results_dir, "codecarbon_logs")
     os.makedirs(cc_dir, exist_ok=True)
     tracker_tr = EmissionsTracker(country_iso_code="POL", measure_power_secs=1,
@@ -164,7 +144,6 @@ def run_codecarbon_study(model_train, model_infer, train_loader, test_loader, re
         "Carbon Emissions (kg CO2eq)": f"{float(emissions_tr):.6e}",
     })
 
-    # 2. Inference run (3 passes over 10k test images = 30,000 samples for stable measurement window)
     model_infer.eval()
     tracker_inf = EmissionsTracker(country_iso_code="POL", measure_power_secs=1,
         project_name="Lab09_Infer_FashionCNN",
@@ -195,6 +174,6 @@ def run_codecarbon_study(model_train, model_infer, train_loader, test_loader, re
 
     df_cc = pd.DataFrame(records)
     df_cc.to_csv(os.path.join(results_dir, "codecarbon_summary.csv"), index=False)
-    print("\n[Task 6] CodeCarbon Energy & Carbon Estimates:")
+    print("\nCodeCarbon Energy & Carbon Estimates:")
     print(df_cc.to_string(index=False))
     return df_cc

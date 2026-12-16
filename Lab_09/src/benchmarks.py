@@ -1,9 +1,3 @@
-"""
-Lab 9: Tasks 1, 2, 3, 4, 7 - Latency Percentiles, Batch Throughput, Thread Scaling, PyTorch vs ONNX Runtime
-Course: Machine Learning [CII5SE039CI], Group 03
-Author: Emir Shadybekov (Album: 73429)
-"""
-
 import os
 import gc
 import time
@@ -16,7 +10,6 @@ import torch
 
 
 def measure_cold_and_warm_latency(model: torch.nn.Module, warmup: int = 10, reps: int = 100, seed: int = 42):
-    """Task 2: Capture cold-start runs (before warmup) and 100 warm steady-state runs."""
     torch.manual_seed(seed)
     np.random.seed(seed)
     torch.set_num_threads(4)
@@ -60,7 +53,6 @@ def run_single_sample_latency_study(model: torch.nn.Module, results_dir: str):
     }])
     df_summary.to_csv(os.path.join(results_dir, "single_sample_latency.csv"), index=False)
 
-    # Plot histogram + cold-start trace
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.4))
     axes[0].hist(warm_ms, bins=20, color="#1f77b4", edgecolor="white", alpha=0.85, label="Steady-State (n=100)")
     axes[0].axvline(p50, color="#2ca02c", linestyle="--", linewidth=2, label=f"p50 = {p50:.3f} ms")
@@ -87,13 +79,12 @@ def run_single_sample_latency_study(model: torch.nn.Module, results_dir: str):
     plt.savefig(os.path.join(results_dir, "latency_histogram.png"), dpi=300)
     plt.close()
 
-    print("\n[Task 2] Single-Sample Latency Summary:")
+    print("\nSingle-Sample Latency Summary:")
     print(df_summary.to_string(index=False))
     return df_summary, warm_ms
 
 
 def run_batch_throughput_study(model: torch.nn.Module, results_dir: str):
-    """Task 3: Plot throughput against batch size [1, 2, 4, 8, 16, 32, 64, 128]."""
     torch.set_num_threads(4)
     model.eval()
     batch_sizes = [1, 2, 4, 8, 16, 32, 64, 128]
@@ -140,13 +131,12 @@ def run_batch_throughput_study(model: torch.nn.Module, results_dir: str):
     plt.savefig(os.path.join(results_dir, "batch_throughput.png"), dpi=300)
     plt.close()
 
-    print("\n[Task 3] Batch-Size Throughput Scaling:")
+    print("\nBatch-Size Throughput Scaling:")
     print(df_tp.to_string(index=False))
     return df_tp
 
 
 def run_thread_scaling_study(model: torch.nn.Module, results_dir: str):
-    """Task 4: Vary CPU thread count [1, 2, 4, 8, max] on Batch-64 inference & plot speedup vs ideal."""
     max_threads = os.cpu_count() or 12
     thread_counts = sorted(list(set([1, 2, 4, 8, max_threads])))
     model.eval()
@@ -195,13 +185,12 @@ def run_thread_scaling_study(model: torch.nn.Module, results_dir: str):
     plt.savefig(os.path.join(results_dir, "thread_scaling.png"), dpi=300)
     plt.close()
 
-    print("\n[Task 4] CPU Thread Scaling Summary:")
+    print("\nCPU Thread Scaling Summary:")
     print(df_threads.to_string(index=False))
     return df_threads
 
 
 def run_pytorch_vs_onnx_comparison(pt_model: torch.nn.Module, onnx_path: str, results_dir: str):
-    """Task 7: Compare PyTorch vs ONNX Runtime under exact same protocol (warmup=10, reps=100, threads=4)."""
     torch.manual_seed(42)
     np.random.seed(42)
     torch.set_num_threads(4)
@@ -216,7 +205,6 @@ def run_pytorch_vs_onnx_comparison(pt_model: torch.nn.Module, onnx_path: str, re
     x_pt = torch.randn(1, 1, 28, 28, dtype=torch.float32)
     x_np = x_pt.numpy()
 
-    # PyTorch run
     pt_times = []
     with torch.no_grad():
         for _ in range(10):
@@ -226,7 +214,6 @@ def run_pytorch_vs_onnx_comparison(pt_model: torch.nn.Module, onnx_path: str, re
             _ = pt_model(x_pt)
             pt_times.append((time.perf_counter() - t0) * 1000.0)
 
-    # ONNX Runtime run
     ort_times = []
     for _ in range(10):
         _ = sess.run(None, {in_name: x_np})
@@ -244,7 +231,7 @@ def run_pytorch_vs_onnx_comparison(pt_model: torch.nn.Module, onnx_path: str, re
 
     df_cmp = pd.DataFrame([
         {
-            "Runtime": "PyTorch 2.15 (CPU, 4 threads)",
+            "Runtime": f"PyTorch {torch.__version__} (CPU, 4 threads)",
             "Mean (ms)": round(float(np.mean(pt_arr)), 4),
             "Std (ms)": round(float(np.std(pt_arr, ddof=1)), 4),
             "p50 (ms)": round(float(np.percentile(pt_arr, 50)), 4),
@@ -253,7 +240,7 @@ def run_pytorch_vs_onnx_comparison(pt_model: torch.nn.Module, onnx_path: str, re
             "Speedup vs PyTorch": "1.00x",
         },
         {
-            "Runtime": "ONNX Runtime 1.32 (CPU, 4 threads)",
+            "Runtime": f"ONNX Runtime {ort.__version__} (CPU, 4 threads)",
             "Mean (ms)": round(float(np.mean(ort_arr)), 4),
             "Std (ms)": round(float(np.std(ort_arr, ddof=1)), 4),
             "p50 (ms)": round(float(np.percentile(ort_arr, 50)), 4),
@@ -274,7 +261,7 @@ def run_pytorch_vs_onnx_comparison(pt_model: torch.nn.Module, onnx_path: str, re
     }
     pd.DataFrame([stat_summary]).to_csv(os.path.join(results_dir, "runtime_stat_test.csv"), index=False)
 
-    print("\n[Task 7] PyTorch vs ONNX Runtime Comparison:")
+    print("\nPyTorch vs ONNX Runtime Comparison:")
     print(df_cmp.to_string(index=False))
     print(f"  Statistical Check: |delta_mean|={abs(mean_diff):.4f} ms vs pooled_std={pooled_std:.4f} ms, "
           f"Cohen's d={cohens_d:.2f}, p={p_val:.2e} -> Exceeds variation: {stat_summary['exceeds_run_to_run_variation']}")
