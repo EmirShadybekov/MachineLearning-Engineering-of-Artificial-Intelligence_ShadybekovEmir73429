@@ -1,9 +1,3 @@
-"""
-Lab 8: Tasks 2, 3, 5 - Dynamic Quantization, Static Quantization (500-image calibration), & 7-Variant Study
-Course: Machine Learning [CII5SE039CI], Group 03
-Author: Emir Shadybekov (Album: 73429)
-"""
-
 import os
 import copy
 import time

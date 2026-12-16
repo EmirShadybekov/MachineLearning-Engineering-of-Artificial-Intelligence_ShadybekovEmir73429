@@ -1,9 +1,4 @@
-"""
-Lab 8: Task 4 - ONNX Export, Numerical Verification (<1e-4), and ONNX Runtime Benchmarking
-Course: Machine Learning [CII5SE039CI], Group 03
-Author: Emir Shadybekov (Album: 73429)
-"""
-
+import inspect
 import os
 import time
 import numpy as np
@@ -31,7 +26,7 @@ def export_and_verify_onnx(
         input_names=["input"],
         output_names=["logits"],
         dynamic_axes={"input": {0: "batch_size"}, "logits": {0: "batch_size"}},
-        dynamo=False,
+        **({"dynamo": False} if "dynamo" in inspect.signature(torch.onnx.export).parameters else {}),
     )
 
     onnx_model = onnx.load(onnx_path)
@@ -42,7 +37,6 @@ def export_and_verify_onnx(
     sess = ort.InferenceSession(onnx_path, sess_options=sess_opts, providers=["CPUExecutionProvider"])
     input_name = sess.get_inputs()[0].name
 
-    # Numerical fidelity check over 128 real test samples
     x_sample, _ = next(iter(test_loader))
     with torch.no_grad():
         pt_out = model(x_sample).numpy()
@@ -51,7 +45,6 @@ def export_and_verify_onnx(
     mean_diff = float(np.mean(np.abs(pt_out - ort_out)))
     assert max_diff < tol, f"ONNX output mismatch {max_diff} exceeds {tol}"
 
-    # Full test set accuracy in ONNX Runtime
     correct, total = 0, 0
     for x, y in test_loader:
         logits = sess.run(None, {input_name: x.numpy()})[0]
@@ -60,7 +53,6 @@ def export_and_verify_onnx(
         total += len(y)
     ort_acc = correct / total * 100.0
 
-    # Latency measurement (Batch 1)
     x1 = np.random.randn(1, 1, 28, 28).astype(np.float32)
     for _ in range(20):
         _ = sess.run(None, {input_name: x1})

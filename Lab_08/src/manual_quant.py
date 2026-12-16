@@ -1,9 +1,3 @@
-"""
-Lab 8: Task 1 - Manual Tensor Quantization (8-bit, 4-bit, 2-bit; Per-Tensor vs Per-Channel)
-Course: Machine Learning [CII5SE039CI], Group 03
-Author: Emir Shadybekov (Album: 73429)
-"""
-
 import os
 import numpy as np
 import pandas as pd
@@ -79,7 +73,6 @@ def run_manual_quantization_study(weight_tensor: torch.Tensor, tensor_name: str,
     df_manual = pd.DataFrame(rows)
     df_manual.to_csv(os.path.join(results_dir, "manual_quant_error.csv"), index=False)
 
-    # Plot MSE & SQNR comparison
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
     bits_labels = ["8-bit", "4-bit", "2-bit"]
     x = np.arange(len(bits_labels))
@@ -111,6 +104,6 @@ def run_manual_quantization_study(weight_tensor: torch.Tensor, tensor_name: str,
     plt.savefig(os.path.join(results_dir, "manual_quant_error.png"), dpi=300)
     plt.close()
 
-    print("\n[Task 1] Manual Tensor Quantization Summary:")
+    print("\nManual Tensor Quantization Summary:")
     print(df_manual.to_string(index=False))
     return df_manual

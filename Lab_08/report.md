@@ -1,4 +1,4 @@
-# Lab 8 — Quantization and export
+# Lab 8. Quantization and export
 
 On teacher conv2, symmetric quantization uses zero point 0 and scale max(abs(W))/(2^(bits−1)−1). Rounding and clipping give signed codes. The symmetric 2-bit case has three levels. Output-channel scaling prevents a single extreme filter from setting the resolution for all filters.
 
