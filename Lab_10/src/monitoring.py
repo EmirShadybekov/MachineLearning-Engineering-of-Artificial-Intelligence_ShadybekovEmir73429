@@ -1,9 +1,4 @@
-"""
-Lab 10: Task 6 - Request Logging Audit & Covariate Drift Detection (KS Test + PSI)
-Course: Machine Learning [CII5SE039CI], Group 03
-Author: Emir Shadybekov (Album: 73429)
-"""
-
+from unittest.mock import patch
 import os
 import sys
 import json
@@ -42,7 +37,6 @@ def run_monitoring_and_drift_simulation(results_dir: str):
     log_path = os.path.join(results_dir, "simulation.jsonl")
     if os.path.exists(log_path):
         os.remove(log_path)
-    os.environ["REQUEST_LOG_PATH"] = log_path
 
     # Use training split only for the reference, with disjoint test windows.
     x_all, _ = _load_test_1000()
@@ -55,18 +49,15 @@ def run_monitoring_and_drift_simulation(results_dir: str):
 
     ref_means = np.mean(ref_images, axis=(1, 2, 3))
 
-    with TestClient(app) as client:
-        # Phase 1: 250 Clean In-Distribution Requests
+    with patch.dict(os.environ, REQUEST_LOG_PATH=log_path), TestClient(app) as client:
         for img in clean_prod:
             resp = client.post("/predict", json={"image": img[0].tolist()})
             assert resp.status_code == 200
 
-        # Phase 2: 250 Covariate-Drifted Requests
         for img in drifted_prod:
             resp = client.post("/predict", json={"image": img[0].tolist()})
             assert resp.status_code == 200
 
-    # Read logged JSONL entries
     entries = []
     with open(log_path, "r", encoding="utf-8") as f:
         for line in f:
@@ -113,7 +104,6 @@ def run_monitoring_and_drift_simulation(results_dir: str):
     with open(os.path.join(results_dir, "drift_alert.log"), "w", encoding="utf-8") as f:
         f.write("\n".join(alert_lines) + "\n")
 
-    # Plot distribution shift
     plt.figure(figsize=(8.5, 4.5))
     plt.hist(ref_means, bins=25, density=True, alpha=0.55, color="#1f77b4", label="Training reference")
     plt.hist(clean_means, bins=25, density=True, alpha=0.45, color="#2ca02c", label=f"Clean Prod (KS p={ks_clean_p:.3f}, PSI={psi_clean:.3f})")
@@ -127,6 +117,6 @@ def run_monitoring_and_drift_simulation(results_dir: str):
     plt.savefig(os.path.join(results_dir, "drift_detection.png"), dpi=300)
     plt.close()
 
-    print("\n[Task 6] Drift Monitoring Summary:")
+    print("\nDrift Monitoring Summary:")
     print(df_drift.to_string(index=False))
     return df_drift

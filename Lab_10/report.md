@@ -1,4 +1,4 @@
-# Lab 10 — Local deployment and monitoring
+# Lab 10. Local deployment and monitoring
 
 Follow the [startup instructions](../README.md) to run the ONNX teacher. A single session serves POST /predict and GET /health. Send an image field with a 28×28 grayscale matrix normalized by (uint8/255 − 0.2860)/0.3530. The API casts to float32, rejects malformed shapes, nonfinite values and values outside the drift-tolerant range [−5, 5] with HTTP 400, and returns ten probabilities plus the top class and confidence.
 

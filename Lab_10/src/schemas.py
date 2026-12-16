@@ -1,9 +1,3 @@
-"""
-Lab 10: Input/Output Validation Schemas & Preprocessing Helpers
-Course: Machine Learning [CII5SE039CI], Group 03
-Author: Emir Shadybekov (Album: 73429)
-"""
-
 import hashlib
 import numpy as np
 from typing import List
@@ -17,7 +11,6 @@ FASHION_CLASSES = [
 ]
 
 # Expected normalized bounds for Fashion-MNIST: (0-0.286)/0.353 = -0.81, (1-0.286)/0.353 = +2.02
-# Allow reasonable tolerance [-5.0, 5.0] for drifted inputs while rejecting unnormalized [0,255] or corrupt arrays
 NORM_MIN_BOUND = -5.0
 NORM_MAX_BOUND = 5.0
 
@@ -44,10 +37,6 @@ class HealthResponse(BaseModel):
 
 
 def validate_and_prepare_input(image_data) -> tuple[np.ndarray, str]:
-    """
-    Validate 28x28 normalized float32 grayscale input array and compute SHA-256 hash.
-    Raises ValueError on invalid shape, non-finite values, or out-of-range unnormalized values.
-    """
     try:
         arr = np.asarray(image_data, dtype=np.float32)
     except Exception as exc:

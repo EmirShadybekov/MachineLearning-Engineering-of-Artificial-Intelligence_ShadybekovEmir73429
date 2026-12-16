@@ -1,10 +1,3 @@
-"""
-Lab 10: Task 4 - Automated Locust Load Test Harness at Concurrency [1, 10, 50, 100]
-Starts local uvicorn server, executes headless Locust runs, parses CSV stats, and tears down cleanly.
-Course: Machine Learning [CII5SE039CI], Group 03
-Author: Emir Shadybekov (Album: 73429)
-"""
-
 import os
 import sys
 import time
@@ -87,7 +80,6 @@ def run_locust_suite(results_dir: str):
     df_load = pd.DataFrame(rows)
     df_load.to_csv(os.path.join(results_dir, "locust_load_test.csv"), index=False)
 
-    # Plot latency percentiles and RPS vs concurrency
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.5))
     u_str = [str(u) for u in df_load["Concurrency (Users)"]]
     axes[0].plot(u_str, df_load["p50 (ms)"], "o-", label="p50 (ms)", linewidth=2)
@@ -110,6 +102,6 @@ def run_locust_suite(results_dir: str):
     plt.savefig(os.path.join(results_dir, "locust_load_test.png"), dpi=300)
     plt.close()
 
-    print("\n[Task 4] Locust Load-Test Results:")
+    print("\nLocust Load-Test Results:")
     print(df_load.to_string(index=False))
     return df_load

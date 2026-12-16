@@ -1,9 +1,3 @@
-"""
-Lab 10: Task 2 - FastAPI Inference Service with Startup Model Loading, Validation & Request Logging
-Course: Machine Learning [CII5SE039CI], Group 03
-Author: Emir Shadybekov (Album: 73429)
-"""
-
 import os
 import sys
 import json
@@ -39,7 +33,6 @@ class ModelState:
     input_name: str = None
     model_path: str = DEFAULT_MODEL_PATH
 
-
 state = ModelState()
 
 
@@ -56,13 +49,11 @@ def load_onnx_session():
         state.input_name = state.session.get_inputs()[0].name
         state.model_path = model_path
 
-
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     load_onnx_session()
     os.makedirs(os.path.dirname(LOG_PATH), exist_ok=True)
     yield
-
 
 app = FastAPI(
     title="Fashion-MNIST Edge Inference Service",
@@ -71,15 +62,13 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
     """Return clear 400 Bad Request on malformed JSON / Pydantic schema violations."""
     return JSONResponse(
         status_code=400,
-        content={"error": "Invalid request payload", "details": exc.errors()},
+        content={"error": "Invalid request payload", "details": [e["msg"] for e in exc.errors()]},
     )
-
 
 @app.get("/health", response_model=HealthResponse)
 async def health():
@@ -92,7 +81,6 @@ async def health():
         input_schema="28x28 grayscale float32 normalized [-5.0, 5.0]",
         output_schema="10 class probabilities",
     )
-
 
 @app.post("/predict", response_model=PredictResponse)
 async def predict(req: PredictRequest):
@@ -124,7 +112,7 @@ async def predict(req: PredictRequest):
         "input_std": round(float(np.std(tensor)), 5),
     }
     log_file = os.environ.get("REQUEST_LOG_PATH", LOG_PATH)
-    os.makedirs(os.path.dirname(log_file), exist_ok=True)
+    os.makedirs(os.path.dirname(os.path.abspath(log_file)), exist_ok=True)
     with open(log_file, "a", encoding="utf-8") as f:
         f.write(json.dumps(log_entry) + "\n")
 

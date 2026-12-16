@@ -1,9 +1,3 @@
-"""
-Lab 10: Task 3 - FastAPI Endpoint Tests using TestClient
-Course: Machine Learning [CII5SE039CI], Group 03
-Author: Emir Shadybekov (Album: 73429)
-"""
-
 import os
 import sys
 import json

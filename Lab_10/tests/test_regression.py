@@ -1,10 +1,3 @@
-"""
-Lab 10: Task 3 - Model Accuracy Regression Test on Fixed 1,000 Test Images
-Threshold = Lab 8 ONNX model accuracy minus 0.02 (2.0 percentage points).
-Course: Machine Learning [CII5SE039CI], Group 03
-Author: Emir Shadybekov (Album: 73429)
-"""
-
 import os
 import json
 import gzip
